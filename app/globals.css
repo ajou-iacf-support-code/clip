@@ -1,0 +1,163 @@
+
+:root{--indigo:#2E3A8C;--ink:#141B4D;--sub:#4A5390;--line:#D5DAF5;--soft:#E4E8FF;--pink:#D81B60;--pink2:#C2185B;--gray:#4B5563}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#EEF1FF 0%,#FFFFFF 70%);min-height:100vh}
+button{font:inherit;cursor:pointer}
+input{font:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 32px 64px}
+
+/* 상단 로고 (첫 화면 외) */
+.top{max-width:1100px;margin:0 auto;padding:24px 32px 0;display:flex;align-items:baseline;gap:6px}
+.top .logo{background:none;border:0;padding:0;font-family:Archivo,sans-serif;font-weight:800;font-size:28px;color:var(--indigo)}
+.top .tag{color:var(--pink);font-size:15px;font-weight:700;letter-spacing:.02em}
+
+/* 첫 화면 */
+.home{position:relative;overflow:hidden;min-height:100vh;background:linear-gradient(180deg,#F6F6F9 0%,#FFFFFF 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 24px 120px;text-align:center}
+.home::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(46,58,140,.06) 50%,transparent 60%);pointer-events:none}
+.home .inner{position:relative;display:flex;flex-direction:column;align-items:center;width:100%}
+.mascot{width:130px;animation:bob 3.2s ease-in-out infinite}
+.mascot svg{width:130px;height:auto;display:block}
+.title{margin:10px 0 0;font-family:Archivo,"Noto Sans KR",sans-serif;font-weight:800;font-size:clamp(72px,12vw,120px);line-height:1;color:var(--indigo)}
+.title span{display:inline-block;animation:pop .7s cubic-bezier(.34,1.7,.5,1) backwards}
+.slogan{margin:6px 0 24px;font-size:20px;font-weight:300;letter-spacing:.04em;color:var(--gray);animation:fadein .7s ease .6s backwards}
+.search{display:flex;align-items:center;width:100%;max-width:640px;background:#fff;border:2px solid var(--indigo);border-radius:999px;padding:6px 6px 6px 28px;box-shadow:0 8px 28px rgba(46,58,140,.12)}
+.search input{flex:1;min-width:0;border:0;outline:0;font-size:18px;padding:14px 0;background:transparent;color:var(--ink)}
+.search input::placeholder{color:#6B74AE;opacity:1}
+.search button{width:52px;height:52px;border-radius:50%;border:0;background:var(--indigo);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.btn-nav{margin-top:16px;background:var(--pink);color:#fff;border:0;border-radius:999px;padding:13px 32px;font-size:16px;font-weight:500;letter-spacing:.06em}
+.credit{position:absolute;left:0;right:0;bottom:28px;font-size:13px;letter-spacing:.16em;color:#6B7280;padding:0 16px}
+.credit b{color:var(--pink2)}
+.credit div{margin-top:8px;font-size:12px;letter-spacing:.08em}
+
+/* 공통 제목 */
+h2{margin:0 0 8px;font-size:36px;font-weight:900;letter-spacing:-1px}
+.lead{margin:0 0 28px;font-size:16px;color:var(--sub)}
+.back{background:none;border:0;padding:0;color:var(--sub);font-size:15px;margin-bottom:14px}
+.note{margin:14px 0 0;font-size:13px;color:#5A639A}
+
+/* 업무영역 */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--indigo);transform:translateY(-2px)}
+.card .mk{width:46px;height:46px;border-radius:14px;background:var(--soft);color:var(--indigo);font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.card .nm{font-size:21px;font-weight:700;color:var(--ink)}
+.card .ds{font-size:15px;color:var(--sub);line-height:1.5}
+.ask{margin-top:32px;padding:24px 28px;border-radius:22px;background:var(--soft);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.ask b{font-size:19px}
+.ask p{margin:4px 0 0;font-size:15px;color:var(--sub)}
+.btn{background:var(--indigo);color:#fff;border:0;border-radius:999px;padding:14px 28px;font-size:16px;font-weight:700}
+
+/* 트리 */
+.panel{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:30px}
+.root{display:inline-flex;background:var(--indigo);color:#fff;border-radius:14px;padding:12px 22px;font-size:18px;font-weight:700}
+.branches{margin-left:22px;border-left:3px solid #C9D0F5;padding-left:28px}
+.branch{padding-top:20px}
+.branch>button{display:flex;align-items:center;gap:12px;background:var(--soft);border:0;border-radius:12px;padding:12px 20px;font-size:17px;font-weight:700;color:var(--ink)}
+.branch .sg{color:var(--indigo);font-size:14px;width:14px}
+.leaves{margin:10px 0 0 18px;border-left:3px solid var(--soft);padding-left:24px;display:flex;flex-direction:column;gap:8px}
+.leaf{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 18px;max-width:560px;font-size:16px}
+.ref{font-size:13px;color:var(--indigo);background:#EEF1FF;border-radius:6px;padding:3px 9px;flex-shrink:0}
+
+/* 길찾기 */
+.od{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.od label{display:flex;align-items:center;gap:12px;border:1.5px solid #C9D0F5;border-radius:14px;padding:6px 18px;background:#F7F8FF}
+.od label span{font-size:14px;font-weight:700;flex-shrink:0}
+.od input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:16px;padding:12px 0;color:var(--ink)}
+.swap{width:44px;height:44px;border-radius:50%;border:1.5px solid #C9D0F5;background:#fff;color:var(--indigo);font-size:18px}
+.go{margin-top:18px;width:100%;background:var(--indigo);color:#fff;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:700}
+.result{margin-top:28px;border-top:1.5px solid var(--soft);padding-top:22px}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.rhead b{font-size:19px}.rhead span{font-size:14px;color:var(--sub)}
+.step{display:flex;gap:18px}
+.rail{display:flex;flex-direction:column;align-items:center;width:34px;flex-shrink:0}
+.dot{width:34px;height:34px;border-radius:50%;border:3px solid var(--indigo);background:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.dot.s{background:var(--indigo);color:#fff}.dot.e{background:#C2410C;border-color:#C2410C;color:#fff}
+.bar{flex:1;width:3px;min-height:20px;background:#C9D0F5}
+.body{flex:1;min-width:0;padding-bottom:22px}
+.body .h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.body .h strong{font-size:17px}
+.kind{font-size:13px;font-weight:700;border-radius:6px;padding:3px 9px}
+.k-출발,.k-법령{background:var(--ink);color:#fff}.k-절차{background:#E5E7EB;color:#1F2937}.k-규정{background:var(--soft);color:var(--indigo)}.k-팁{background:#FFEDD5;color:#9A3412}.k-도착{background:#C2410C;color:#fff}
+.body p{margin:6px 0 0;font-size:15px;color:var(--sub);line-height:1.6}
+.body .ref{display:inline-block;margin-top:8px}
+
+
+/* 상단 메뉴 */
+.top .nav{margin-left:auto;display:flex;gap:6px}
+.top .nav button{background:none;border:0;padding:8px 12px;border-radius:999px;color:var(--sub);font-size:15px;font-weight:500}
+.top .nav button:hover{background:var(--soft);color:var(--indigo)}
+.leaf.link{cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.leaf.link:hover{border-color:var(--indigo)}
+.leaf.link .ref{background:var(--indigo);color:#fff}
+
+/* 법령 목록 */
+.laws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lawcard{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:20px 22px;display:flex;flex-direction:column;gap:6px}
+.lawcard:hover{border-color:var(--indigo)}
+.lawcard .k{font-size:12px;font-weight:700;color:var(--pink2)}
+.lawcard .n{font-size:18px;font-weight:700;color:var(--ink);line-height:1.4}
+.lawcard .m{font-size:13px;color:var(--sub)}
+.sec-title{margin:44px 0 6px;font-size:22px;font-weight:900}
+
+/* 검색 결과 */
+.sbar{display:flex;gap:10px;margin-bottom:22px}
+.sbar input{flex:1;min-width:0;border:1.5px solid #C9D0F5;border-radius:12px;padding:12px 16px;font-size:16px;outline:0;color:var(--ink)}
+.sbar input:focus{border-color:var(--indigo)}
+.sbar button{background:var(--indigo);color:#fff;border:0;border-radius:12px;padding:0 22px;font-size:16px;font-weight:700}
+.hit{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:10px;font:inherit;color:inherit}
+.hit:hover{border-color:var(--indigo)}
+.hit .t{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:16px;font-weight:700}
+.hit .t .law{font-size:12px;font-weight:700;color:#fff;background:var(--ink);border-radius:6px;padding:2px 8px}
+.hit p{margin:6px 0 0;font-size:14px;color:var(--sub);line-height:1.6}
+mark{background:#FFE08A;color:inherit;border-radius:3px;padding:0 1px}
+.empty{padding:40px 0;text-align:center;color:var(--sub)}
+
+/* 법령 보기 */
+.lawhead{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:22px 26px;margin-bottom:18px}
+.lawhead h2{font-size:28px;margin:4px 0 8px}
+.lawhead .meta{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.lawhead .meta b{color:var(--ink);font-weight:500}
+.lawhead .warn{margin-top:12px;font-size:13px;color:#9A3412;background:#FFF7ED;border-radius:8px;padding:8px 12px}
+.lawbody{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:start}
+.toc{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px}
+.toc input{width:100%;border:1.5px solid #C9D0F5;border-radius:10px;padding:9px 12px;font-size:14px;outline:0;margin-bottom:8px}
+.toc .ch{font-size:12px;font-weight:700;color:var(--pink2);margin:12px 6px 4px}
+.toc button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:6px 8px;font-size:14px;color:var(--ink)}
+.toc button:hover,.toc button.on{background:var(--soft);color:var(--indigo)}
+.arts{display:flex;flex-direction:column;gap:12px}
+.chap{font-size:15px;font-weight:700;color:var(--pink2);margin:10px 4px 0}
+.art{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:20px 24px;scroll-margin-top:48px}
+.art.on{border-color:var(--indigo);box-shadow:0 0 0 4px rgba(46,58,140,.10)}
+.art h3{margin:0 0 10px;font-size:17px}
+.art h3 span{color:var(--indigo);margin-right:6px}
+.art p{margin:0 0 6px;font-size:15px;line-height:1.75;color:#1F2937}
+.art p.sub{padding-left:18px}
+.art p.rev{font-size:12.5px;color:#6B7280}
+.art .copy{float:right;background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12px;color:var(--sub)}
+@media (max-width:760px){.laws{grid-template-columns:1fr}.lawbody{grid-template-columns:1fr}.toc{position:static;max-height:260px}.top .nav button{padding:6px 8px;font-size:14px}}
+
+@keyframes pop{0%{opacity:0;transform:scale(0)}60%{opacity:1}100%{transform:scale(1)}}
+@keyframes fadein{from{opacity:0}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.mascot,.title span,.slogan{animation:none}}
+@media (max-width:760px){
+  .grid{grid-template-columns:1fr}
+  .od{grid-template-columns:1fr}.swap{justify-self:center;transform:rotate(90deg)}
+  .wrap{padding:24px 18px 48px}.top{padding:18px 18px 0}
+  h2{font-size:28px}.credit{font-size:11px;letter-spacing:.08em}
+}
+
+a{color:inherit;text-decoration:none}
+.top .logo{text-decoration:none}
+a.card,a.lawcard,a.hit,a.leaf.link,a.btn,a.btn-nav{display:flex}
+a.hit{display:block}
+a.btn,a.btn-nav{display:inline-block}
+.top .nav a{padding:8px 12px;border-radius:999px;color:var(--sub);font-size:15px;font-weight:500}
+.top .nav a:hover,.top .nav a.on{background:var(--soft);color:var(--indigo)}
+.crumb{display:flex;gap:6px;flex-wrap:wrap;font-size:14px;color:var(--sub);margin-bottom:14px}
+.crumb a:hover{color:var(--indigo)}
+.artnav{display:flex;justify-content:space-between;gap:12px;margin-top:6px}
+.artnav a{font-size:14px;color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:#fff}
+.artnav a:hover{border-color:var(--indigo);color:var(--indigo)}
+.art .anchor{font-size:12px;color:var(--sub);margin-left:8px;font-weight:400}
+.art .note{display:inline-block;font-size:12px;color:#9A3412;background:#FFF7ED;border-radius:6px;padding:2px 8px;margin-left:8px;font-weight:500}

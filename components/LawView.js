@@ -1,0 +1,97 @@
+'use client';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import Highlight from '@/components/Highlight';
+
+const norm = (s) => s.replace(/\s+/g, '').toLowerCase();
+function paraClass(t) {
+  if (/^\[(전문개정|본조신설|제목개정|시행일|종전)/.test(t) || /^<(개정|신설)/.test(t)) return 'rev';
+  if (/^(\d+\.|[가-하]\.|\d+\))/.test(t)) return 'sub';
+  return '';
+}
+
+export default function LawView({ law, slug, q }) {
+  const [filter, setFilter] = useState('');
+  const [active, setActive] = useState(slug || '');
+  const [copied, setCopied] = useState('');
+  const terms = (q || '').split(/\s+/).filter(Boolean);
+
+  useEffect(() => {
+    if (!slug) return;
+    const el = document.getElementById('a-' + slug);
+    if (el) el.scrollIntoView({ block: 'start' });
+  }, [slug]);
+
+  const jump = (s) => {
+    setActive(s);
+    const el = document.getElementById('a-' + s);
+    if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    history.replaceState(null, '', `/laws/${law.id}/${s}`);
+  };
+
+  const copy = (a) => {
+    const txt = `${law.name} ${a.no}(${a.title})\n${a.text.join('\n')}`;
+    navigator.clipboard?.writeText(txt).then(() => { setCopied(a.slug); setTimeout(() => setCopied(''), 1500); });
+  };
+
+  const idx = law.articles.findIndex((a) => a.slug === slug);
+  const prev = idx > 0 ? law.articles[idx - 1] : null;
+  const next = idx >= 0 && idx < law.articles.length - 1 ? law.articles[idx + 1] : null;
+
+  let tocChap = '';
+  let bodyChap = '';
+  const fn = norm(filter);
+
+  return (
+    <>
+      <div className="lawhead">
+        <span style={{ fontSize: 12, fontWeight: 700, color: '#C2185B' }}>{law.kind}</span>
+        <h2>{law.name}</h2>
+        <div className="meta">
+          <span>약칭 <b>{law.short}</b></span><span>시행 <b>{law.enforced}</b></span>
+          <span><b>{law.number}</b></span><span>소관 <b>{law.dept}</b></span>
+        </div>
+        <div className="warn">이 원문은 시행 {law.enforced} 기준입니다. 업무에 쓰기 전에 국가법령정보센터(law.go.kr)에서 최신 개정 여부를 확인하세요.</div>
+      </div>
+      {(prev || next) && (
+        <div className="artnav" style={{ marginBottom: 14 }}>
+          {prev ? <Link href={`/laws/${law.id}/${prev.slug}`}>← {prev.no} {prev.title}</Link> : <span />}
+          {next ? <Link href={`/laws/${law.id}/${next.slug}`}>{next.no} {next.title} →</Link> : <span />}
+        </div>
+      )}
+      <div className="lawbody">
+        <aside className="toc">
+          <input value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="조문 찾기" placeholder="이 법령에서 찾기" />
+          {law.articles.filter((a) => !fn || norm(a.no + a.title + a.text.join('')).includes(fn)).map((a) => {
+            const head = a.chapter && a.chapter !== tocChap ? (tocChap = a.chapter) : null;
+            return (
+              <div key={a.slug}>
+                {head && <div className="ch">{head}</div>}
+                <button className={active === a.slug ? 'on' : ''} onClick={() => jump(a.slug)}>{a.no} {a.title}{a.note ? ` (${a.note.replace(' 조문', '')})` : ''}</button>
+              </div>
+            );
+          })}
+        </aside>
+        <div className="arts">
+          {law.articles.map((a) => {
+            const head = a.chapter && a.chapter !== bodyChap ? (bodyChap = a.chapter) : null;
+            return (
+              <div key={a.slug}>
+                {head && <div className="chap">{head}</div>}
+                <article id={'a-' + a.slug} className={'art' + (active === a.slug ? ' on' : '')}>
+                  <button className="copy" onClick={() => copy(a)}>{copied === a.slug ? '복사됨' : '복사'}</button>
+                  <h3>
+                    <Link href={`/laws/${law.id}/${a.slug}`}><span>{a.no}</span></Link>
+                    <Highlight text={a.title} terms={terms} />
+                    {a.note && <span className="note">{a.note}</span>}
+                  </h3>
+                  {a.text.map((t, i) => <p key={i} className={paraClass(t)}><Highlight text={t} terms={terms} /></p>)}
+                </article>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </>
+  );
+}

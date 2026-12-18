@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLIP · Compass for Laws, Institutional rules &amp; Practice</title>
+<meta name="description" content="업무에 필요한 법령, 교내규정, 실무 팁으로 가는 나침반">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Archivo:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{--indigo:#2E3A8C;--ink:#141B4D;--sub:#4A5390;--line:#D5DAF5;--soft:#E4E8FF;--pink:#D81B60;--pink2:#C2185B;--gray:#4B5563}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#EEF1FF 0%,#FFFFFF 70%);min-height:100vh}
+button{font:inherit;cursor:pointer}
+input{font:inherit}
+.hidden{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 32px 64px}
+
+/* 상단 로고 (첫 화면 외) */
+.top{max-width:1100px;margin:0 auto;padding:24px 32px 0;display:flex;align-items:baseline;gap:6px}
+.top .logo{background:none;border:0;padding:0;font-family:Archivo,sans-serif;font-weight:800;font-size:28px;color:var(--indigo)}
+.top .tag{color:var(--pink);font-size:15px;font-weight:700;letter-spacing:.02em}
+
+/* 첫 화면 */
+.home{position:relative;overflow:hidden;min-height:100vh;background:linear-gradient(180deg,#F6F6F9 0%,#FFFFFF 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 24px 120px;text-align:center}
+.home::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(46,58,140,.06) 50%,transparent 60%);pointer-events:none}
+.home .inner{position:relative;display:flex;flex-direction:column;align-items:center;width:100%}
+.mascot{width:130px;animation:bob 3.2s ease-in-out infinite}
+.mascot svg{width:130px;height:auto;display:block}
+.title{margin:10px 0 0;font-family:Archivo,"Noto Sans KR",sans-serif;font-weight:800;font-size:clamp(72px,12vw,120px);line-height:1;color:var(--indigo)}
+.title span{display:inline-block;animation:pop .7s cubic-bezier(.34,1.7,.5,1) backwards}
+.slogan{margin:6px 0 24px;font-size:20px;font-weight:300;letter-spacing:.04em;color:var(--gray);animation:fadein .7s ease .6s backwards}
+.search{display:flex;align-items:center;width:100%;max-width:640px;background:#fff;border:2px solid var(--indigo);border-radius:999px;padding:6px 6px 6px 28px;box-shadow:0 8px 28px rgba(46,58,140,.12)}
+.search input{flex:1;min-width:0;border:0;outline:0;font-size:18px;padding:14px 0;background:transparent;color:var(--ink)}
+.search input::placeholder{color:#6B74AE;opacity:1}
+.search button{width:52px;height:52px;border-radius:50%;border:0;background:var(--indigo);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.btn-nav{margin-top:16px;background:var(--pink);color:#fff;border:0;border-radius:999px;padding:13px 32px;font-size:16px;font-weight:500;letter-spacing:.06em}
+.credit{position:absolute;left:0;right:0;bottom:28px;font-size:13px;letter-spacing:.16em;color:#6B7280;padding:0 16px}
+.credit b{color:var(--pink2)}
+.credit div{margin-top:8px;font-size:12px;letter-spacing:.08em}
+
+/* 공통 제목 */
+h2{margin:0 0 8px;font-size:36px;font-weight:900;letter-spacing:-1px}
+.lead{margin:0 0 28px;font-size:16px;color:var(--sub)}
+.back{background:none;border:0;padding:0;color:var(--sub);font-size:15px;margin-bottom:14px}
+.note{margin:14px 0 0;font-size:13px;color:#5A639A}
+
+/* 업무영역 */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--indigo);transform:translateY(-2px)}
+.card .mk{width:46px;height:46px;border-radius:14px;background:var(--soft);color:var(--indigo);font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.card .nm{font-size:21px;font-weight:700;color:var(--ink)}
+.card .ds{font-size:15px;color:var(--sub);line-height:1.5}
+.ask{margin-top:32px;padding:24px 28px;border-radius:22px;background:var(--soft);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.ask b{font-size:19px}
+.ask p{margin:4px 0 0;font-size:15px;color:var(--sub)}
+.btn{background:var(--indigo);color:#fff;border:0;border-radius:999px;padding:14px 28px;font-size:16px;font-weight:700}
+
+/* 트리 */
+.panel{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:30px}
+.root{display:inline-flex;background:var(--indigo);color:#fff;border-radius:14px;padding:12px 22px;font-size:18px;font-weight:700}
+.branches{margin-left:22px;border-left:3px solid #C9D0F5;padding-left:28px}
+.branch{padding-top:20px}
+.branch>button{display:flex;align-items:center;gap:12px;background:var(--soft);border:0;border-radius:12px;padding:12px 20px;font-size:17px;font-weight:700;color:var(--ink)}
+.branch .sg{color:var(--indigo);font-size:14px;width:14px}
+.leaves{margin:10px 0 0 18px;border-left:3px solid var(--soft);padding-left:24px;display:flex;flex-direction:column;gap:8px}
+.leaf{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 18px;max-width:560px;font-size:16px}
+.ref{font-size:13px;color:var(--indigo);background:#EEF1FF;border-radius:6px;padding:3px 9px;flex-shrink:0}
+
+/* 길찾기 */
+.od{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.od label{display:flex;align-items:center;gap:12px;border:1.5px solid #C9D0F5;border-radius:14px;padding:6px 18px;background:#F7F8FF}
+.od label span{font-size:14px;font-weight:700;flex-shrink:0}
+.od input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:16px;padding:12px 0;color:var(--ink)}
+.swap{width:44px;height:44px;border-radius:50%;border:1.5px solid #C9D0F5;background:#fff;color:var(--indigo);font-size:18px}
+.go{margin-top:18px;width:100%;background:var(--indigo);color:#fff;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:700}
+.result{margin-top:28px;border-top:1.5px solid var(--soft);padding-top:22px}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.rhead b{font-size:19px}.rhead span{font-size:14px;color:var(--sub)}
+.step{display:flex;gap:18px}
+.rail{display:flex;flex-direction:column;align-items:center;width:34px;flex-shrink:0}
+.dot{width:34px;height:34px;border-radius:50%;border:3px solid var(--indigo);background:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.dot.s{background:var(--indigo);color:#fff}.dot.e{background:#C2410C;border-color:#C2410C;color:#fff}
+.bar{flex:1;width:3px;min-height:20px;background:#C9D0F5}
+.body{flex:1;min-width:0;padding-bottom:22px}
+.body .h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.body .h strong{font-size:17px}
+.kind{font-size:13px;font-weight:700;border-radius:6px;padding:3px 9px}
+.k-출발,.k-법령{background:var(--ink);color:#fff}.k-절차{background:#E5E7EB;color:#1F2937}.k-규정{background:var(--soft);color:var(--indigo)}.k-팁{background:#FFEDD5;color:#9A3412}.k-도착{background:#C2410C;color:#fff}
+.body p{margin:6px 0 0;font-size:15px;color:var(--sub);line-height:1.6}
+.body .ref{display:inline-block;margin-top:8px}
+
+@keyframes pop{0%{opacity:0;transform:scale(0)}60%{opacity:1}100%{transform:scale(1)}}
+@keyframes fadein{from{opacity:0}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.mascot,.title span,.slogan{animation:none}}
+@media (max-width:760px){
+  .grid{grid-template-columns:1fr}
+  .od{grid-template-columns:1fr}.swap{justify-self:center;transform:rotate(90deg)}
+  .wrap{padding:24px 18px 48px}.top{padding:18px 18px 0}
+  h2{font-size:28px}.credit{font-size:11px;letter-spacing:.08em}
+}
+</style>
+</head>
+<body>
+
+<!-- 상단 로고 -->
+<div class="top hidden" id="top">
+  <button class="logo" data-go="home">CLIP</button><span class="tag">Job Navigator</span>
+</div>
+
+<!-- 1. 첫 화면 -->
+<section class="home" id="home">
+  <div class="inner">
+    <div class="mascot">
+      <svg viewBox="0 0 200 220" role="img" aria-label="CLIP 캐릭터: 클립이 꽂힌 웃는 메모지">
+        <ellipse cx="100" cy="206" rx="52" ry="8" fill="#141B4D" opacity="0.10"/>
+        <rect x="32" y="52" width="136" height="138" rx="38" fill="#FFFFFF" stroke="#2E3A8C" stroke-width="7"/>
+        <path d="M78 74 V32 a17 17 0 0 1 34 0 V84 a10 10 0 0 1 -20 0 V44" fill="none" stroke="#D81B60" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="76" cy="120" r="9" fill="#141B4D"/><circle cx="124" cy="120" r="9" fill="#141B4D"/>
+        <circle cx="79" cy="117" r="3" fill="#FFFFFF"/><circle cx="127" cy="117" r="3" fill="#FFFFFF"/>
+        <ellipse cx="58" cy="141" rx="9" ry="6" fill="#FFB3C7"/><ellipse cx="142" cy="141" rx="9" ry="6" fill="#FFB3C7"/>
+        <path d="M88 140 Q100 156 112 140" fill="none" stroke="#141B4D" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1 class="title" id="title"><span>C</span><span>L</span><span>I</span><span>P</span></h1>
+    <p class="slogan">어려운 업무도, 길은 있습니다</p>
+    <form class="search" id="searchForm" role="search">
+      <input id="q" aria-label="규정 검색" placeholder="궁금한 업무나 규정을 입력하세요">
+      <button type="submit" aria-label="검색">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      </button>
+    </form>
+    <button class="btn-nav" data-go="areas">Job Navigator</button>
+  </div>
+  <div class="credit"><b>C</b>OMPASS FOR <b>L</b>AWS, <b>I</b>NSTITUTIONAL RULES &amp; <b>P</b>RACTICE<div>powered by KM</div></div>
+</section>
+
+<!-- 2. 업무영역 -->
+<section class="wrap hidden" id="areas">
+  <h2>어떤 업무인가요?</h2>
+  <p class="lead">업무영역을 고르면 해당 업무의 지도가 펼쳐집니다.</p>
+  <div class="grid" id="areaGrid"></div>
+  <div class="ask">
+    <div><b>어느 업무인지 모르겠다면?</b><p>지금 상황과 알고 싶은 것만 말해 주세요. 길을 찾아 드립니다.</p></div>
+    <button class="btn" data-go="route">길찾기로 찾기</button>
+  </div>
+</section>
+
+<!-- 3. 업무 트리 -->
+<section class="wrap hidden" id="tree">
+  <button class="back" data-go="areas">← 업무영역으로</button>
+  <h2 id="treeTitle"></h2>
+  <p class="lead">가지를 눌러 펼치고, 규정을 눌러 조문으로 이동합니다.</p>
+  <div class="panel">
+    <div class="root" id="treeRoot"></div>
+    <div class="branches" id="branches"></div>
+  </div>
+  <p class="note">규정명과 조문 번호는 화면 예시입니다.</p>
+</section>
+
+<!-- 4. 길찾기 -->
+<section class="wrap hidden" id="route" style="max-width:900px">
+  <button class="back" data-go="areas">← 업무영역으로</button>
+  <h2>길찾기</h2>
+  <p class="lead">업무영역을 모를 때, 지금 상황에서 필요한 규정까지의 경로를 찾습니다.</p>
+  <div class="panel">
+    <div class="od">
+      <label><span style="color:#2E3A8C">출발</span><input id="from" aria-label="출발: 지금 상황"></label>
+      <button class="swap" id="swap" aria-label="출발과 도착 바꾸기">⇆</button>
+      <label><span style="color:#C2410C">도착</span><input id="to" aria-label="도착: 알고 싶은 것"></label>
+    </div>
+    <button class="go" id="go">경로 찾기</button>
+    <div class="result hidden" id="result"></div>
+  </div>
+</section>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  const D = window.CLIP_DATA;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const screens = ['home', 'areas', 'tree', 'route'];
+
+  function show(name) {
+    screens.forEach((s) => $(s).classList.toggle('hidden', s !== name));
+    $('top').classList.toggle('hidden', name === 'home');
+    if (name === 'home') replayTitle();
+    window.scrollTo(0, 0);
+  }
+  function replayTitle() {
+    const t = $('title');
+    t.querySelectorAll('span').forEach((s) => { s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; });
+  }
+
+  // 업무영역 카드
+  $('areaGrid').innerHTML = D.areas.map((a) =>
+    `<button class="card" data-area="${esc(a.id)}"><span class="mk">${esc(a.mark)}</span><span class="nm">${esc(a.name)}</span><span class="ds">${esc(a.desc)}</span></button>`
+  ).join('');
+
+  // 트리
+  let open = {};
+  let curArea = null;
+  function renderTree() {
+    const a = D.areas.find((x) => x.id === curArea);
+    const tree = D.trees[curArea] || [];
+    $('treeTitle').textContent = a.name + ' 지도';
+    $('treeRoot').textContent = a.name;
+    $('branches').innerHTML = tree.map((b, i) => {
+      const isOpen = open[i] !== undefined ? open[i] : i === 0;
+      const leaves = isOpen
+        ? `<div class="leaves">${b.l.map((l) => `<div class="leaf"><span>${esc(l.name)}</span><span class="ref">${esc(l.ref)}</span></div>`).join('')}</div>`
+        : '';
+      return `<div class="branch"><button data-branch="${i}" aria-expanded="${isOpen}"><span class="sg">${isOpen ? '▼' : '▶'}</span>${esc(b.t)}</button>${leaves}</div>`;
+    }).join('');
+  }
+
+  // 길찾기
+  $('from').value = D.route.from;
+  $('to').value = D.route.to;
+  function renderRoute() {
+    const steps = [{ kind: '출발', n: '출', t: $('from').value || '지금 상황', d: '지금 상황에서 출발합니다.', ref: '', cls: 's' }]
+      .concat(D.route.steps.map((s, i) => ({ ...s, n: i + 1, cls: '' })))
+      .concat([{ kind: '도착', n: '도', t: D.route.arrive.t, d: D.route.arrive.d, ref: '', cls: 'e' }]);
+    const count = {};
+    D.route.steps.forEach((s) => { count[s.kind] = (count[s.kind] || 0) + 1; });
+    const summary = Object.keys(count).map((k) => `${k} ${count[k]}`).join(' · ');
+    $('result').innerHTML =
+      `<div class="rhead"><b>도착까지 ${D.route.steps.length}단계</b><span>${esc(summary)}</span></div>` +
+      steps.map((s, i) => `
+        <div class="step">
+          <div class="rail"><span class="dot ${s.cls}">${esc(s.n)}</span>${i < steps.length - 1 ? '<span class="bar"></span>' : ''}</div>
+          <div class="body">
+            <div class="h"><span class="kind k-${esc(s.kind)}">${esc(s.kind)}</span><strong>${esc(s.t)}</strong></div>
+            <p>${esc(s.d)}</p>
+            ${s.ref ? `<span class="ref">${esc(s.ref)}</span>` : ''}
+          </div>
+        </div>`).join('') +
+      `<p class="note">규정명, 조문 번호, 경로 내용은 화면 예시입니다.</p>`;
+    $('result').classList.remove('hidden');
+  }
+
+  // 이벤트
+  document.addEventListener('click', (e) => {
+    const go = e.target.closest('[data-go]');
+    if (go) { show(go.dataset.go); if (go.dataset.go === 'route') $('result').classList.add('hidden'); return; }
+    const area = e.target.closest('[data-area]');
+    if (area) { curArea = area.dataset.area; open = {}; renderTree(); show('tree'); return; }
+    const br = e.target.closest('[data-branch]');
+    if (br) { const i = +br.dataset.branch; const cur = open[i] !== undefined ? open[i] : i === 0; open[i] = !cur; renderTree(); }
+  });
+  $('swap').addEventListener('click', () => { const f = $('from').value; $('from').value = $('to').value; $('to').value = f; $('result').classList.add('hidden'); });
+  $('go').addEventListener('click', renderRoute);
+  $('searchForm').addEventListener('submit', (e) => { e.preventDefault(); show('areas'); });
+})();
+</script>
+</body>
+</html>

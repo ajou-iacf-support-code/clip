@@ -92,6 +92,61 @@ h2{margin:0 0 8px;font-size:36px;font-weight:900;letter-spacing:-1px}
 .body p{margin:6px 0 0;font-size:15px;color:var(--sub);line-height:1.6}
 .body .ref{display:inline-block;margin-top:8px}
 
+
+/* 상단 메뉴 */
+.top .nav{margin-left:auto;display:flex;gap:6px}
+.top .nav button{background:none;border:0;padding:8px 12px;border-radius:999px;color:var(--sub);font-size:15px;font-weight:500}
+.top .nav button:hover{background:var(--soft);color:var(--indigo)}
+.leaf.link{cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.leaf.link:hover{border-color:var(--indigo)}
+.leaf.link .ref{background:var(--indigo);color:#fff}
+
+/* 법령 목록 */
+.laws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lawcard{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:20px 22px;display:flex;flex-direction:column;gap:6px}
+.lawcard:hover{border-color:var(--indigo)}
+.lawcard .k{font-size:12px;font-weight:700;color:var(--pink2)}
+.lawcard .n{font-size:18px;font-weight:700;color:var(--ink);line-height:1.4}
+.lawcard .m{font-size:13px;color:var(--sub)}
+.sec-title{margin:44px 0 6px;font-size:22px;font-weight:900}
+
+/* 검색 결과 */
+.sbar{display:flex;gap:10px;margin-bottom:22px}
+.sbar input{flex:1;min-width:0;border:1.5px solid #C9D0F5;border-radius:12px;padding:12px 16px;font-size:16px;outline:0;color:var(--ink)}
+.sbar input:focus{border-color:var(--indigo)}
+.sbar button{background:var(--indigo);color:#fff;border:0;border-radius:12px;padding:0 22px;font-size:16px;font-weight:700}
+.hit{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:10px;font:inherit;color:inherit}
+.hit:hover{border-color:var(--indigo)}
+.hit .t{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:16px;font-weight:700}
+.hit .t .law{font-size:12px;font-weight:700;color:#fff;background:var(--ink);border-radius:6px;padding:2px 8px}
+.hit p{margin:6px 0 0;font-size:14px;color:var(--sub);line-height:1.6}
+mark{background:#FFE08A;color:inherit;border-radius:3px;padding:0 1px}
+.empty{padding:40px 0;text-align:center;color:var(--sub)}
+
+/* 법령 보기 */
+.lawhead{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:22px 26px;margin-bottom:18px}
+.lawhead h2{font-size:28px;margin:4px 0 8px}
+.lawhead .meta{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.lawhead .meta b{color:var(--ink);font-weight:500}
+.lawhead .warn{margin-top:12px;font-size:13px;color:#9A3412;background:#FFF7ED;border-radius:8px;padding:8px 12px}
+.lawbody{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:start}
+.toc{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px}
+.toc input{width:100%;border:1.5px solid #C9D0F5;border-radius:10px;padding:9px 12px;font-size:14px;outline:0;margin-bottom:8px}
+.toc .ch{font-size:12px;font-weight:700;color:var(--pink2);margin:12px 6px 4px}
+.toc button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:6px 8px;font-size:14px;color:var(--ink)}
+.toc button:hover,.toc button.on{background:var(--soft);color:var(--indigo)}
+.arts{display:flex;flex-direction:column;gap:12px}
+.chap{font-size:15px;font-weight:700;color:var(--pink2);margin:10px 4px 0}
+.art{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:20px 24px;scroll-margin-top:16px}
+.art.on{border-color:var(--indigo);box-shadow:0 0 0 4px rgba(46,58,140,.10)}
+.art h3{margin:0 0 10px;font-size:17px}
+.art h3 span{color:var(--indigo);margin-right:6px}
+.art p{margin:0 0 6px;font-size:15px;line-height:1.75;color:#1F2937}
+.art p.sub{padding-left:18px}
+.art p.rev{font-size:12.5px;color:#6B7280}
+.art .copy{float:right;background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12px;color:var(--sub)}
+@media (max-width:760px){.laws{grid-template-columns:1fr}.lawbody{grid-template-columns:1fr}.toc{position:static;max-height:260px}.top .nav button{padding:6px 8px;font-size:14px}}
+
 @keyframes pop{0%{opacity:0;transform:scale(0)}60%{opacity:1}100%{transform:scale(1)}}
 @keyframes fadein{from{opacity:0}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
@@ -109,6 +164,7 @@ h2{margin:0 0 8px;font-size:36px;font-weight:900;letter-spacing:-1px}
 <!-- 상단 로고 -->
 <div class="top hidden" id="top">
   <button class="logo" data-go="home">CLIP</button><span class="tag">Job Navigator</span>
+  <nav class="nav"><button data-go="areas">업무영역</button><button data-go="route">길찾기</button><button data-go="laws">법령 원문</button></nav>
 </div>
 
 <!-- 1. 첫 화면 -->
@@ -128,7 +184,7 @@ h2{margin:0 0 8px;font-size:36px;font-weight:900;letter-spacing:-1px}
     <h1 class="title" id="title"><span>C</span><span>L</span><span>I</span><span>P</span></h1>
     <p class="slogan">어려운 업무도, 길은 있습니다</p>
     <form class="search" id="searchForm" role="search">
-      <input id="q" aria-label="규정 검색" placeholder="궁금한 업무나 규정을 입력하세요">
+      <input id="q" aria-label="규정 검색" placeholder="궁금한 업무나 규정을 입력하세요 (예: 비공개, 숙박비)">
       <button type="submit" aria-label="검색">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       </button>
@@ -147,6 +203,9 @@ h2{margin:0 0 8px;font-size:36px;font-weight:900;letter-spacing:-1px}
     <div><b>어느 업무인지 모르겠다면?</b><p>지금 상황과 알고 싶은 것만 말해 주세요. 길을 찾아 드립니다.</p></div>
     <button class="btn" data-go="route">길찾기로 찾기</button>
   </div>
+  <h3 class="sec-title">법령 원문</h3>
+  <p class="lead">조문을 바로 열어 볼 수 있습니다.</p>
+  <div class="laws" id="lawCards1"></div>
 </section>
 
 <!-- 3. 업무 트리 -->
@@ -158,7 +217,7 @@ h2{margin:0 0 8px;font-size:36px;font-weight:900;letter-spacing:-1px}
     <div class="root" id="treeRoot"></div>
     <div class="branches" id="branches"></div>
   </div>
-  <p class="note">규정명과 조문 번호는 화면 예시입니다.</p>
+  <p class="note">진한 색 조문 표시가 붙은 항목은 누르면 법령 원문으로 이동합니다. 나머지 규정명과 조문 번호는 화면 예시입니다.</p>
 </section>
 
 <!-- 4. 길찾기 -->
@@ -177,33 +236,73 @@ h2{margin:0 0 8px;font-size:36px;font-weight:900;letter-spacing:-1px}
   </div>
 </section>
 
+<!-- 5. 검색 결과 -->
+<section class="wrap hidden" id="search" style="max-width:900px">
+  <h2>검색</h2>
+  <form class="sbar" id="sForm"><input id="sq" aria-label="검색어" placeholder="법령명, 조문 제목, 본문 내용으로 찾습니다"><button>찾기</button></form>
+  <div id="sres"></div>
+</section>
+
+<!-- 6. 법령 목록 -->
+<section class="wrap hidden" id="laws">
+  <h2>법령 원문</h2>
+  <p class="lead">조문 단위로 읽고, 검색하고, 복사할 수 있습니다.</p>
+  <div class="laws" id="lawCards2"></div>
+</section>
+
+<!-- 7. 법령 보기 -->
+<section class="wrap hidden" id="law">
+  <button class="back" data-go="laws">← 법령 목록으로</button>
+  <div class="lawhead" id="lawHead"></div>
+  <div class="lawbody">
+    <aside class="toc"><input id="tocq" aria-label="조문 찾기" placeholder="이 법령에서 찾기"><div id="toc"></div></aside>
+    <div class="arts" id="arts"></div>
+  </div>
+</section>
+
+<script src="laws.js"></script>
 <script src="data.js"></script>
 <script>
 (function () {
   const D = window.CLIP_DATA;
+  const LAWS = window.CLIP_LAWS || [];
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const screens = ['home', 'areas', 'tree', 'route'];
+  const screens = ['home', 'areas', 'tree', 'route', 'search', 'laws', 'law'];
+  const lawById = (id) => LAWS.find((l) => l.id === id);
 
-  function show(name) {
+  /* ---------- 화면 전환 (주소 #으로 기억해서 뒤로 가기가 됩니다) ---------- */
+  function go(hash) { if (location.hash === '#' + hash) route(); else location.hash = hash; }
+  function showScreen(name) {
     screens.forEach((s) => $(s).classList.toggle('hidden', s !== name));
     $('top').classList.toggle('hidden', name === 'home');
-    if (name === 'home') replayTitle();
+  }
+  function route() {
+    const parts = decodeURIComponent(location.hash.slice(1)).split('/');
+    const [name, a, b] = parts;
+    if (name === 'areas') { showScreen('areas'); }
+    else if (name === 'tree' && D.trees[a]) { curArea = a; open = {}; renderTree(); showScreen('tree'); }
+    else if (name === 'route') { $('result').classList.add('hidden'); showScreen('route'); }
+    else if (name === 'search') { $('sq').value = a || ''; renderSearch(a || ''); showScreen('search'); }
+    else if (name === 'laws') { showScreen('laws'); }
+    else if (name === 'law' && lawById(a)) { renderLaw(a, b, parts.slice(3).join('/')); showScreen('law'); return; }
+    else { showScreen('home'); replayTitle(); }
     window.scrollTo(0, 0);
   }
   function replayTitle() {
-    const t = $('title');
-    t.querySelectorAll('span').forEach((s) => { s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; });
+    $('title').querySelectorAll('span').forEach((s) => { s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; });
   }
 
-  // 업무영역 카드
+  /* ---------- 업무영역 ---------- */
   $('areaGrid').innerHTML = D.areas.map((a) =>
-    `<button class="card" data-area="${esc(a.id)}"><span class="mk">${esc(a.mark)}</span><span class="nm">${esc(a.name)}</span><span class="ds">${esc(a.desc)}</span></button>`
+    `<button class="card" data-tree="${esc(a.id)}"><span class="mk">${esc(a.mark)}</span><span class="nm">${esc(a.name)}</span><span class="ds">${esc(a.desc)}</span></button>`
   ).join('');
+  const lawCards = LAWS.map((l) =>
+    `<button class="lawcard" data-law="${esc(l.id)}"><span class="k">${esc(l.kind)}</span><span class="n">${esc(l.name)}</span><span class="m">시행 ${esc(l.enforced)} · 조문 ${l.articles.length}개</span></button>`).join('');
+  $('lawCards1').innerHTML = lawCards; $('lawCards2').innerHTML = lawCards;
 
-  // 트리
-  let open = {};
-  let curArea = null;
+  /* ---------- 트리 ---------- */
+  let open = {}, curArea = null;
   function renderTree() {
     const a = D.areas.find((x) => x.id === curArea);
     const tree = D.trees[curArea] || [];
@@ -211,50 +310,120 @@ h2{margin:0 0 8px;font-size:36px;font-weight:900;letter-spacing:-1px}
     $('treeRoot').textContent = a.name;
     $('branches').innerHTML = tree.map((b, i) => {
       const isOpen = open[i] !== undefined ? open[i] : i === 0;
-      const leaves = isOpen
-        ? `<div class="leaves">${b.l.map((l) => `<div class="leaf"><span>${esc(l.name)}</span><span class="ref">${esc(l.ref)}</span></div>`).join('')}</div>`
-        : '';
+      const leaves = isOpen ? `<div class="leaves">${b.l.map((l) => l.law
+        ? `<button class="leaf link" data-art="${esc(l.law)}/${esc(l.art)}"><span>${esc(l.name)}</span><span class="ref">${esc(l.ref)}</span></button>`
+        : `<div class="leaf"><span>${esc(l.name)}</span><span class="ref">${esc(l.ref)}</span></div>`).join('')}</div>` : '';
       return `<div class="branch"><button data-branch="${i}" aria-expanded="${isOpen}"><span class="sg">${isOpen ? '▼' : '▶'}</span>${esc(b.t)}</button>${leaves}</div>`;
     }).join('');
   }
 
-  // 길찾기
-  $('from').value = D.route.from;
-  $('to').value = D.route.to;
+  /* ---------- 길찾기 ---------- */
+  $('from').value = D.route.from; $('to').value = D.route.to;
   function renderRoute() {
     const steps = [{ kind: '출발', n: '출', t: $('from').value || '지금 상황', d: '지금 상황에서 출발합니다.', ref: '', cls: 's' }]
       .concat(D.route.steps.map((s, i) => ({ ...s, n: i + 1, cls: '' })))
       .concat([{ kind: '도착', n: '도', t: D.route.arrive.t, d: D.route.arrive.d, ref: '', cls: 'e' }]);
-    const count = {};
-    D.route.steps.forEach((s) => { count[s.kind] = (count[s.kind] || 0) + 1; });
-    const summary = Object.keys(count).map((k) => `${k} ${count[k]}`).join(' · ');
+    const count = {}; D.route.steps.forEach((s) => { count[s.kind] = (count[s.kind] || 0) + 1; });
     $('result').innerHTML =
-      `<div class="rhead"><b>도착까지 ${D.route.steps.length}단계</b><span>${esc(summary)}</span></div>` +
-      steps.map((s, i) => `
-        <div class="step">
-          <div class="rail"><span class="dot ${s.cls}">${esc(s.n)}</span>${i < steps.length - 1 ? '<span class="bar"></span>' : ''}</div>
-          <div class="body">
-            <div class="h"><span class="kind k-${esc(s.kind)}">${esc(s.kind)}</span><strong>${esc(s.t)}</strong></div>
-            <p>${esc(s.d)}</p>
-            ${s.ref ? `<span class="ref">${esc(s.ref)}</span>` : ''}
-          </div>
-        </div>`).join('') +
-      `<p class="note">규정명, 조문 번호, 경로 내용은 화면 예시입니다.</p>`;
+      `<div class="rhead"><b>도착까지 ${D.route.steps.length}단계</b><span>${esc(Object.keys(count).map((k) => k + ' ' + count[k]).join(' · '))}</span></div>` +
+      steps.map((s, i) => `<div class="step"><div class="rail"><span class="dot ${s.cls}">${esc(s.n)}</span>${i < steps.length - 1 ? '<span class="bar"></span>' : ''}</div>
+        <div class="body"><div class="h"><span class="kind k-${esc(s.kind)}">${esc(s.kind)}</span><strong>${esc(s.t)}</strong></div><p>${esc(s.d)}</p>${s.ref ? `<span class="ref">${esc(s.ref)}</span>` : ''}</div></div>`).join('') +
+      `<p class="note">경로 내용은 화면 예시입니다.</p>`;
     $('result').classList.remove('hidden');
   }
 
-  // 이벤트
+  /* ---------- 검색 ---------- */
+  const norm = (s) => s.replace(/\s+/g, '').toLowerCase();
+  function hl(text, terms) {
+    let h = esc(text);
+    terms.forEach((t) => { if (t) h = h.replace(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), (m) => `<mark>${m}</mark>`); });
+    return h;
+  }
+  function snippet(text, term) {
+    const i = text.indexOf(term); if (i < 0) return text.slice(0, 110) + (text.length > 110 ? '…' : '');
+    const s = Math.max(0, i - 40); return (s > 0 ? '…' : '') + text.slice(s, i + 80) + (i + 80 < text.length ? '…' : '');
+  }
+  function renderSearch(q) {
+    q = q.trim();
+    if (!q) { $('sres').innerHTML = '<div class="empty">찾고 싶은 말을 입력하세요. 예: 비공개, 숙박비, 재심의</div>'; return; }
+    const terms = q.split(/\s+/).filter(Boolean);
+    const hits = [];
+    LAWS.forEach((l) => l.articles.forEach((a) => {
+      const body = a.text.join(' ');
+      const hay = norm(l.name + l.short + a.no + a.title + body);
+      if (!terms.every((t) => hay.includes(norm(t)))) return;
+      const score = terms.reduce((n, t) => n + (norm(a.title).includes(norm(t)) ? 10 : 0) + (norm(l.name + l.short).includes(norm(t)) ? 3 : 0), 0);
+      hits.push({ l, a, body, score });
+    }));
+    hits.sort((x, y) => y.score - x.score);
+    $('sres').innerHTML = hits.length
+      ? `<p class="lead">조문 ${hits.length}건</p>` + hits.slice(0, 80).map((h) =>
+        `<button class="hit" data-art="${esc(h.l.id)}/${esc(h.a.key)}/${esc(q)}"><div class="t"><span class="law">${esc(h.l.short)}</span>${hl(h.a.no + '(' + h.a.title + ')', terms)}</div><p>${hl(snippet(h.body, terms[0]), terms)}</p></button>`).join('')
+      : `<div class="empty">"${esc(q)}"에 맞는 조문이 없습니다. 다른 말로 찾아보세요.</div>`;
+  }
+
+  /* ---------- 법령 보기 ---------- */
+  function paraClass(t) {
+    if (/^\[(전문개정|본조신설|제목개정|시행일|종전)/.test(t) || /^<(개정|신설)/.test(t)) return 'rev';
+    if (/^(\d+\.|[가-하]\.|\d+\))/.test(t)) return 'sub';
+    return '';
+  }
+  function renderLaw(id, key, q) {
+    const l = lawById(id);
+    const terms = (q || '').split(/\s+/).filter(Boolean);
+    $('lawHead').innerHTML = `<span class="k" style="font-size:12px;font-weight:700;color:#C2185B">${esc(l.kind)}</span><h2>${esc(l.name)}</h2>
+      <div class="meta"><span>약칭 <b>${esc(l.short)}</b></span><span>시행 <b>${esc(l.enforced)}</b></span><span><b>${esc(l.number)}</b></span><span>소관 <b>${esc(l.dept)}</b></span></div>
+      <div class="warn">이 원문은 시행 ${esc(l.enforced)} 기준입니다. 업무에 쓰기 전에 국가법령정보센터(law.go.kr)에서 최신 개정 여부를 확인하세요.</div>`;
+    let chap = '', html = '';
+    l.articles.forEach((a) => {
+      if (a.chapter && a.chapter !== chap) { chap = a.chapter; html += `<div class="chap">${esc(chap)}</div>`; }
+      html += `<article class="art${a.key === key ? ' on' : ''}" id="a-${esc(a.key)}"><button class="copy" data-copy="${esc(a.key)}">복사</button>
+        <h3><span>${esc(a.no)}</span>${hl(a.title, terms)}</h3>${a.text.map((t) => `<p class="${paraClass(t)}">${hl(t, terms)}</p>`).join('')}</article>`;
+    });
+    $('arts').innerHTML = html;
+    renderToc(l, key, '');
+    $('tocq').value = ''; $('tocq').oninput = () => renderToc(l, key, $('tocq').value);
+    requestAnimationFrame(() => {
+      const el = key && document.getElementById('a-' + key);
+      if (el) el.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
+    });
+  }
+  function renderToc(l, key, q) {
+    const n = norm(q); let chap = '', html = '';
+    l.articles.forEach((a) => {
+      if (n && !norm(a.no + a.title + a.text.join('')).includes(n)) return;
+      if (a.chapter !== chap) { chap = a.chapter; if (chap) html += `<div class="ch">${esc(chap)}</div>`; }
+      html += `<button class="${a.key === key ? 'on' : ''}" data-jump="${esc(a.key)}">${esc(a.no)} ${esc(a.title)}</button>`;
+    });
+    $('toc').innerHTML = html || '<div class="empty" style="padding:16px 0">없습니다</div>';
+  }
+
+  /* ---------- 이벤트 ---------- */
   document.addEventListener('click', (e) => {
-    const go = e.target.closest('[data-go]');
-    if (go) { show(go.dataset.go); if (go.dataset.go === 'route') $('result').classList.add('hidden'); return; }
-    const area = e.target.closest('[data-area]');
-    if (area) { curArea = area.dataset.area; open = {}; renderTree(); show('tree'); return; }
-    const br = e.target.closest('[data-branch]');
-    if (br) { const i = +br.dataset.branch; const cur = open[i] !== undefined ? open[i] : i === 0; open[i] = !cur; renderTree(); }
+    const t = (sel) => e.target.closest(sel);
+    let el;
+    if ((el = t('[data-go]'))) { go(el.dataset.go === 'home' ? '' : el.dataset.go); return; }
+    if ((el = t('[data-tree]'))) { go('tree/' + el.dataset.tree); return; }
+    if ((el = t('[data-law]'))) { go('law/' + el.dataset.law); return; }
+    if ((el = t('[data-art]'))) { go('law/' + el.dataset.art); return; }
+    if ((el = t('[data-branch]'))) { const i = +el.dataset.branch; const cur = open[i] !== undefined ? open[i] : i === 0; open[i] = !cur; renderTree(); return; }
+    if ((el = t('[data-jump]'))) {
+      document.querySelectorAll('.art.on,.toc button.on').forEach((x) => x.classList.remove('on'));
+      const a = document.getElementById('a-' + el.dataset.jump); if (a) { a.classList.add('on'); a.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+      el.classList.add('on'); return;
+    }
+    if ((el = t('[data-copy]'))) {
+      const art = el.closest('.art'); const law = lawById(decodeURIComponent(location.hash.slice(1)).split('/')[1]);
+      const txt = (law ? law.name + ' ' : '') + art.querySelector('h3').innerText + '\n' + [...art.querySelectorAll('p')].map((p) => p.innerText).join('\n');
+      navigator.clipboard && navigator.clipboard.writeText(txt).then(() => { el.textContent = '복사됨'; setTimeout(() => (el.textContent = '복사'), 1500); });
+    }
   });
   $('swap').addEventListener('click', () => { const f = $('from').value; $('from').value = $('to').value; $('to').value = f; $('result').classList.add('hidden'); });
   $('go').addEventListener('click', renderRoute);
-  $('searchForm').addEventListener('submit', (e) => { e.preventDefault(); show('areas'); });
+  $('searchForm').addEventListener('submit', (e) => { e.preventDefault(); go('search/' + $('q').value.trim()); });
+  $('sForm').addEventListener('submit', (e) => { e.preventDefault(); go('search/' + $('sq').value.trim()); });
+  window.addEventListener('hashchange', route);
+  route();
 })();
 </script>
 </body>

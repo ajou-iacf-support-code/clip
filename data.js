@@ -10,11 +10,15 @@ window.CLIP_DATA = {
     { id: 'settle',   mark: '정', name: '정산·증빙',     desc: '중간·최종 정산, 감사 대응' },
     { id: 'equip',    mark: '장', name: '연구시설·장비', desc: '구입, 등록, 이관, 공동활용' },
     { id: 'intl',     mark: '국', name: '국제협력',      desc: 'KOICA 등 해외 사업 관리' },
-    { id: 'labor',    mark: '인', name: '인건비',        desc: '학생인건비, 참여율, 보험' }
+    { id: 'labor',    mark: '인', name: '인건비',        desc: '학생인건비, 참여율, 보험' },
+    { id: 'disclose', mark: '공', name: '정보공개·감사', desc: '정보공개 청구 대응, 자체감사' },
+    { id: 'trip',     mark: '여', name: '출장·여비',     desc: '운임, 일비·숙박비·식비, 정산' }
   ],
 
   // 업무 트리: 업무영역 id마다 가지(t)와 끝 규정(l) 목록
   // 끝 규정은 { name: '규정명', ref: '조문' } 형식입니다.
+// 법령 원문(laws.js)과 연결하려면 law(법령 id)와 art(조문 번호)를 함께 적습니다.
+//   예: { name: '비공개 대상 정보', ref: '정보공개법 제9조', law: 'info', art: '제9조' }
   trees: {
     cost: [
       { t: '사용 기준', l: [{ name: '연구비 집행 규정', ref: '제○조' }, { name: '비목별 사용 범위', ref: '제○조' }, { name: '사용 불가 항목', ref: '제○조' }] },
@@ -45,6 +49,42 @@ window.CLIP_DATA = {
       { t: '학생인건비', l: [{ name: '지급 기준', ref: '제○조' }, { name: '지급 대상', ref: '제○조' }] },
       { t: '참여연구원', l: [{ name: '참여율 기준', ref: '제○조' }, { name: '급여 지급 절차', ref: '제○조' }] },
       { t: '4대보험',    l: [{ name: '보험 적용 기준', ref: '제○조' }] }
+    ],
+    disclose: [
+      { t: '정보공개 청구 접수', l: [
+        { name: '정보공개의 청구방법', ref: '정보공개법 제10조', law: 'info', art: '제10조' },
+        { name: '정보공개 여부의 결정', ref: '정보공개법 제11조', law: 'info', art: '제11조' },
+        { name: '반복 청구 등의 처리', ref: '정보공개법 제11조의2', law: 'info', art: '제11조의2' } ] },
+      { t: '공개 범위 판단', l: [
+        { name: '비공개 대상 정보', ref: '정보공개법 제9조', law: 'info', art: '제9조' },
+        { name: '부분 공개', ref: '정보공개법 제14조', law: 'info', art: '제14조' },
+        { name: '제3자의 비공개 요청 등', ref: '정보공개법 제21조', law: 'info', art: '제21조' } ] },
+      { t: '결정 통지·불복', l: [
+        { name: '정보공개 여부 결정의 통지', ref: '정보공개법 제13조', law: 'info', art: '제13조' },
+        { name: '이의신청', ref: '정보공개법 제18조', law: 'info', art: '제18조' },
+        { name: '비용 부담', ref: '정보공개법 제17조', law: 'info', art: '제17조' } ] },
+      { t: '자체감사 대응', l: [
+        { name: '자료 제출 요구', ref: '공공감사법 제20조', law: 'audit', art: '제20조' },
+        { name: '감사결과의 통보 및 처리', ref: '공공감사법 제23조', law: 'audit', art: '제23조' },
+        { name: '적극행정에 대한 면책', ref: '공공감사법 제23조의2', law: 'audit', art: '제23조의2' },
+        { name: '재심의신청 등', ref: '공공감사법 제25조', law: 'audit', art: '제25조' } ] }
+    ],
+    trip: [
+      { t: '여비의 기본', l: [
+        { name: '여비의 종류', ref: '여비규정 제2조', law: 'travel', art: '제2조' },
+        { name: '여비의 계산', ref: '여비규정 제4조', law: 'travel', art: '제4조' },
+        { name: '여행일수의 계산', ref: '여비규정 제5조', law: 'travel', art: '제5조' } ] },
+      { t: '운임', l: [
+        { name: '철도운임의 지급', ref: '여비규정 제10조', law: 'travel', art: '제10조' },
+        { name: '항공운임의 지급', ref: '여비규정 제12조', law: 'travel', art: '제12조' },
+        { name: '자동차운임의 지급', ref: '여비규정 제13조', law: 'travel', art: '제13조' } ] },
+      { t: '일비·숙박비·식비', l: [
+        { name: '일비·숙박비·식비의 지급', ref: '여비규정 제16조', law: 'travel', art: '제16조' },
+        { name: '장기체재 중 일비의 감액', ref: '여비규정 제17조', law: 'travel', art: '제17조' },
+        { name: '근무지 내 국내 출장 시의 여비', ref: '여비규정 제18조', law: 'travel', art: '제18조' } ] },
+      { t: '결제·정산', l: [
+        { name: '여비의 결제와 정산 등', ref: '여비규정 제8조의2', law: 'travel', art: '제8조의2' },
+        { name: '공무원이 아닌 사람의 여비', ref: '여비규정 제30조', law: 'travel', art: '제30조' } ] }
     ]
   },
 

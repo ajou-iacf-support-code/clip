@@ -15,9 +15,9 @@ export default function RouteFinder({ route }) {
   return (
     <div className="panel">
       <div className="od">
-        <label><span style={{ color: '#2E3A8C' }}>출발</span><input value={from} onChange={(e) => { setFrom(e.target.value); setDone(false); }} aria-label="출발: 지금 상황" /></label>
+        <label><span style={{ color: 'var(--ac)' }}>출발</span><input value={from} onChange={(e) => { setFrom(e.target.value); setDone(false); }} aria-label="출발: 지금 상황" /></label>
         <button className="swap" aria-label="출발과 도착 바꾸기" onClick={() => { setFrom(to); setTo(from); setDone(false); }}>⇆</button>
-        <label><span style={{ color: '#C2410C' }}>도착</span><input value={to} onChange={(e) => { setTo(e.target.value); setDone(false); }} aria-label="도착: 알고 싶은 것" /></label>
+        <label><span style={{ color: 'var(--dest)' }}>도착</span><input value={to} onChange={(e) => { setTo(e.target.value); setDone(false); }} aria-label="도착: 알고 싶은 것" /></label>
       </div>
       <button className="go" onClick={() => setDone(true)}>경로 찾기</button>
       {done && (

@@ -1,0 +1,67 @@
+// content/laws/*.json 을 읽어서 DB에 넣습니다.
+// 실행: npm run db:seed  (먼저 .env.local 에 DATABASE_URL 이 있어야 합니다)
+import { readFile, readdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import pg from 'pg';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const lawDir = path.join(root, 'content', 'laws');
+
+if (!process.env.DATABASE_URL) {
+  console.error('DATABASE_URL 이 없습니다. 먼저 `npx vercel env pull .env.local` 을 실행하세요.');
+  process.exit(1);
+}
+
+// '제9조' -> '9', '제11조의2' -> '11-2' 형태의 주소 값
+const makeSlug = (no) => String(no).replace(/제/g, '').replace(/조의/g, '-').replace(/조/g, '').trim();
+
+const schemaSql = await readFile(path.join(root, 'db', 'schema.sql'), 'utf8');
+const files = (await readdir(lawDir)).filter((f) => f.endsWith('.json')).sort();
+
+const client = new pg.Client({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: true } });
+await client.connect();
+
+try {
+  await client.query('begin');
+  await client.query(schemaSql);
+
+  for (const file of files) {
+    const law = JSON.parse(await readFile(path.join(lawDir, file), 'utf8'));
+
+    await client.query(
+      `insert into laws (id, name, short, kind, enforced, number, dept, source_file, updated_at)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, now())
+       on conflict (id) do update set
+         name = excluded.name, short = excluded.short, kind = excluded.kind,
+         enforced = excluded.enforced, number = excluded.number, dept = excluded.dept,
+         source_file = excluded.source_file, updated_at = now()`,
+      [law.id, law.name, law.short ?? null, law.kind ?? null, law.enforced ?? null,
+       law.number ?? null, law.dept ?? null, file]
+    );
+
+    // 조문은 법령 단위로 통째로 다시 넣습니다 (단순하고 안전한 방식)
+    await client.query('delete from articles where law_id = $1', [law.id]);
+
+    let order = 0;
+    for (const a of law.articles) {
+      order += 1;
+      await client.query(
+        `insert into articles (law_id, slug, no, title, chapter, body, note, sort_order)
+         values ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [law.id, a.slug ?? makeSlug(a.no), a.no, a.title ?? null, a.chapter ?? null,
+         (a.text ?? []).join('\n'), a.note ?? null, order]
+      );
+    }
+    console.log(`${law.id} (${law.short}): 조문 ${law.articles.length}개 저장`);
+  }
+
+  await client.query('commit');
+  console.log('완료');
+} catch (err) {
+  await client.query('rollback');
+  console.error('실패하여 되돌렸습니다:', err.message);
+  process.exitCode = 1;
+} finally {
+  await client.end();
+}

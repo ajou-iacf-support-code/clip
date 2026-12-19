@@ -45,7 +45,7 @@ export default function LawView({ law, slug, q }) {
   return (
     <>
       <div className="lawhead">
-        <span style={{ fontSize: 12, fontWeight: 700, color: '#C2185B' }}>{law.kind}</span>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--pink2)' }}>{law.kind}</span>
         <h2>{law.name}</h2>
         <div className="meta">
           <span>약칭 <b>{law.short}</b></span><span>시행 <b>{law.enforced}</b></span>

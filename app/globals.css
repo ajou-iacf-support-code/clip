@@ -186,8 +186,8 @@ a.mbox:hover,a.mbox:focus-visible{background:color-mix(in srgb,var(--c) 13%,tran
 .menu .mbox:nth-child(2){animation-delay:-1.1s}
 .menu .mbox:nth-child(3){animation-delay:-2.2s}
 a.mbox:hover,a.mbox:focus-visible{scale:1.06}
-.uni-logo{position:absolute;top:24px;right:32px;height:32px;width:auto}
-@media (max-width:480px){.uni-logo{top:14px;right:14px;height:24px}}
+
+
 @media (max-width:480px){.mbox{width:68px;height:68px}.mbox svg{width:22px;height:22px}.mbox b{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.mbox{animation:none}}
 

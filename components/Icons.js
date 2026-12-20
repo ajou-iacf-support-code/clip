@@ -40,3 +40,9 @@ export const AiIcon = () => (
     <path d="M27 1 L28.2 4 L31 5 L28.2 6 L27 9 L25.8 6 L23 5 L25.8 4 Z" fill="currentColor" />
   </svg>
 );
+export const LawIcon = () => (
+  <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 3v18" /><path d="M7 21h10" /><path d="M5 7h14" /><path d="M12 5l-7 2" /><path d="M12 5l7 2" />
+    <path d="M5 7l-3 6a3 3 0 0 0 6 0z" /><path d="M19 7l-3 6a3 3 0 0 0 6 0z" />
+  </svg>
+);

@@ -11,7 +11,7 @@
 .c-tab:hover{color:var(--ac)}
 .c-tab.on{font-weight:700;color:var(--tc);border-color:color-mix(in srgb,var(--tc) 40%,transparent);background:color-mix(in srgb,var(--tc) 12%,transparent)}
 .t-search{--tc:var(--ac)}.t-navi{--tc:var(--c-navi)}.t-dict{--tc:var(--c-green)}.t-ai{--tc:var(--pink2)}
-.c-sub{margin-left:auto;display:flex}
+.c-sub{margin-left:auto;display:flex;gap:4px}
 .c-hist{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:14px;color:var(--sub);border:1px solid transparent;white-space:nowrap}
 .c-hist svg{font-size:17px}
 .c-hist:hover{color:var(--ac)}

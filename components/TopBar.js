@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import SideRails from '@/components/SideRails';
-import { HistIcon } from '@/components/Icons';
+import { HistIcon, LawIcon } from '@/components/Icons';
 
-// 위쪽 메뉴: 통합 / job NAVI. / open DICT. / ask A.I. + 오른쪽 '찾아본 업무'
+// 위쪽 메뉴: 통합 / job NAVI. / open DICT. / ask A.I. + 오른쪽 '찾아본 업무' · '법령 원문'
 const TABS = [
   ['search', '/search', '통합'],
   ['navi', '/route', 'job NAVI.'],
@@ -14,7 +14,7 @@ const TABS = [
 const WIDTH = { search: 1280, navi: 1000, dict: 1000, ai: 1000, history: 1000 };
 
 export default function TopBar({ on, q = '', w }) {
-  const width = w || WIDTH[on] || 1100;
+  const width = w || WIDTH[on] || 1000;
   const withQ = (href) => (q ? `${href}?q=${encodeURIComponent(q)}` : href);
   return (
     <>
@@ -27,6 +27,7 @@ export default function TopBar({ on, q = '', w }) {
         </nav>
         <nav className="c-sub" aria-label="내 기록">
           <Link href="/history" className={`c-hist${on === 'history' ? ' on' : ''}`}><HistIcon />찾아본 업무</Link>
+          <Link href="/laws" className={`c-hist${on === 'laws' ? ' on' : ''}`}><LawIcon />법령 원문</Link>
         </nav>
       </div>
       <SideRails w={width} />

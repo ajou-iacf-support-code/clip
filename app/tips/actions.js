@@ -5,6 +5,8 @@ import { revalidatePath } from 'next/cache';
 import { signIn, signOut, currentUser } from '@/auth';
 import { createTip, updateTip, deleteTip } from '@/lib/tipsdb';
 import { isAdmin } from '@/lib/usersdb';
+import { ownerKey, delBlobs } from '@/lib/blobstore';
+import { validPath } from '@/lib/tipfiles';
 
 export async function loginAction(formData) {
   const next = String(formData.get('next') || '/tips');
@@ -44,4 +46,11 @@ export async function deleteTipAction(formData) {
 export async function whoAmI() {
   const u = await currentUser();
   return u ? { name: u.name, email: u.email, admin: isAdmin(u.email) } : null;
+}
+
+// 저장하기 전에 뺀 새 첨부 파일은 바로 지웁니다 (내 폴더 것만)
+export async function discardUploadAction(pathname) {
+  const user = await currentUser();
+  if (!user || !validPath(ownerKey(user.email), pathname)) return;
+  await delBlobs([pathname]);
 }

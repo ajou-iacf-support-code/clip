@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Highlight from '@/components/Highlight';
-import { addRecentArt } from '@/lib/clipstore';
+import { addRecentArt, addCopy } from '@/lib/clipstore';
 
 const norm = (s) => s.replace(/\s+/g, '').toLowerCase();
 function paraClass(t) {
@@ -38,6 +38,7 @@ export default function LawView({ law, slug, q }) {
 
   const copy = (a) => {
     const txt = `${law.name} ${a.no}(${a.title})\n${a.text.join('\n')}`;
+    addCopy(txt, 'art', `${law.short} ${a.no}`);
     navigator.clipboard?.writeText(txt).then(() => { setCopied(a.slug); setTimeout(() => setCopied(''), 1500); });
   };
 

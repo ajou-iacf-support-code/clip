@@ -2,12 +2,33 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { HomeIcon, NaviIcon, DictIcon, AiIcon } from '@/components/Icons';
-import { KEYS, load, save } from '@/lib/clipstore';
+import { KEYS, load, save, addCopy } from '@/lib/clipstore';
 
 // 넓은 PC 화면에서 본문 양옆에 따라다니는 도구
 // 왼쪽: 바로가기 · 목차 / 오른쪽: 최근 본 조문 · 메모장 · 보기 설정
 const RAIL = 190, GAP = 20;
 const SCALES = [1, 1.1, 1.2];
+const COPY_KINDS = [
+  ['sum', '요약 복사한 것 보기', '요약 복사한 것'],
+  ['art', '조문 복사한 것 보기', '조문 복사한 것'],
+  ['link', '링크 복사한 것 보기', '링크 복사한 것']
+];
+const pad = (n) => String(n).padStart(2, '0');
+function when(at) {
+  const d = new Date(at), t0 = new Date(new Date().toDateString()).getTime();
+  if (at >= t0) return `오늘 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  if (at >= t0 - 86400000) return '어제';
+  return `${pad(d.getMonth() + 1)}.${pad(d.getDate())}`;
+}
+// 지금 보는 화면 이름 (어디서 복사했는지 표시용)
+function here() {
+  const q = new URLSearchParams(location.search).get('q');
+  return q || document.title.replace(/\s*·\s*CLIP.*$/, '');
+}
+const SumIcon = () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 11h16M4 16h10" /></svg>);
+const ArtIcon = () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7z" /><path d="M15 3v4h4" /><path d="M10 12h6M10 16h6" /></svg>);
+const LinkIcon = () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>);
+const COPY_ICON = { sum: SumIcon, art: ArtIcon, link: LinkIcon };
 
 function useTheme() {
   const [dark, setDark] = useState(false);
@@ -36,6 +57,9 @@ export default function SideRails({ w = 1000 }) {
   const [cur, setCur] = useState(-1);
   const [arts, setArts] = useState([]);
   const [memo, setMemo] = useState('');
+  const [copies, setCopies] = useState({ sum: [], art: [], link: [] });
+  const [pop, setPop] = useState('');
+  const [again, setAgain] = useState(-1);
   const [scale, setScale] = useState(1);
   const [dark, toggleDark] = useTheme();
 
@@ -51,7 +75,10 @@ export default function SideRails({ w = 1000 }) {
 
   // 최근 본 조문 · 메모
   useEffect(() => {
-    const read = () => setArts(load(KEYS.arts, []));
+    const read = () => {
+      setArts(load(KEYS.arts, []));
+      setCopies(load(KEYS.copies, { sum: [], art: [], link: [] }));
+    };
     read();
     setMemo(load(KEYS.memo, ''));
     window.addEventListener('clip:store', read);
@@ -60,6 +87,25 @@ export default function SideRails({ w = 1000 }) {
       window.removeEventListener('clip:store', read);
       window.removeEventListener('storage', read);
     };
+  }, []);
+
+  // 사이트에서 글을 선택해 복사하면 복사 모음에 남기기
+  useEffect(() => {
+    const onCopy = (e) => {
+      if (e.target?.closest?.('.c-rail, .c-pop, textarea, input')) return;
+      const sel = window.getSelection?.();
+      const t = String(sel || '');
+      if (!t.trim()) return;
+      // 어디서 복사했는지로 종류를 정합니다: 요약 상자 → 요약, 조문 원문 → 조문, 그 밖은 내용으로 판단
+      const node = sel.anchorNode?.nodeType === 1 ? sel.anchorNode : sel.anchorNode?.parentElement;
+      const kind = /^https?:\/\/\S+$/.test(t.trim()) ? 'link'
+        : node?.closest?.('.c-mid, .c-hsm') ? 'sum'
+        : node?.closest?.('.arts, .art') ? 'art'
+        : undefined;
+      addCopy(t, kind, here());
+    };
+    document.addEventListener('copy', onCopy);
+    return () => document.removeEventListener('copy', onCopy);
   }, []);
 
   // 목차: 본문에서 data-toc 가 붙은 항목을 모읍니다
@@ -134,6 +180,17 @@ export default function SideRails({ w = 1000 }) {
 
       <aside className="c-rail" style={{ left: `calc(50% + ${half})` }} aria-label="업무 도구">
         <div className="c-tool">
+          <h5>복사 모음</h5>
+          {COPY_KINDS.map(([k, label]) => {
+            const Ic = COPY_ICON[k];
+            return (
+              <button key={k} className={`c-lk c-cp${pop === k ? ' on' : ''}`} onClick={() => { setPop(pop === k ? '' : k); setAgain(-1); }}>
+                <Ic /><span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="c-tool">
           <h5>최근 본 조문</h5>
           {arts.length === 0 && <p className="c-none">조문을 열어 보면 여기에 남아요.</p>}
           {arts.map((a) => (
@@ -158,6 +215,27 @@ export default function SideRails({ w = 1000 }) {
           </div>
         </div>
       </aside>
+
+      {pop && (
+        <div className="c-pop" style={{ left: `calc(50% + ${half} - 300px)` }} role="dialog" aria-label={COPY_KINDS.find((x) => x[0] === pop)[2]}>
+          <div className="c-ph">
+            <b>{COPY_KINDS.find((x) => x[0] === pop)[2]}</b>
+            <button onClick={() => setPop('')} aria-label="닫기">×</button>
+          </div>
+          {(copies[pop] || []).length === 0 && <p className="c-none">아직 없어요. 화면에서 글을 선택해 복사하면 여기에 모입니다.</p>}
+          {(copies[pop] || []).map((c, i) => (
+            <div key={c.at + '-' + i} className="c-pi">
+              <p>{c.text.length > 90 ? c.text.slice(0, 90) + '…' : c.text}</p>
+              <div className="c-pm">
+                <small>{when(c.at)}{c.from ? ` · ${c.from}` : ''}</small>
+                <button onClick={() => navigator.clipboard?.writeText(c.text).then(() => { setAgain(i); setTimeout(() => setAgain(-1), 1200); })}>
+                  {again === i ? '복사됨' : '다시 복사'}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </>
   );
 }

@@ -32,6 +32,8 @@ input{font:inherit}
 .search{display:flex;align-items:center;width:100%;max-width:640px;background:var(--surface);border:2px solid var(--ac);border-radius:999px;padding:6px 6px 6px 28px;box-shadow:0 8px 28px var(--shadow)}
 .search input{flex:1;min-width:0;border:0;outline:0;font-size:18px;padding:14px 0;background:transparent;color:var(--ink)}
 .search input::placeholder{color:var(--ph);opacity:1}
+/* 브라우저 자동완성 때 생기는 하늘색 음영 없애기 */
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);-webkit-box-shadow:0 0 0 1000px var(--surface) inset;box-shadow:0 0 0 1000px var(--surface) inset;caret-color:var(--ink);transition:background-color 9999s ease-out 0s}
 .search button{width:52px;height:52px;border-radius:50%;border:0;background:var(--indigo);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .btn-nav{margin-top:16px;background:var(--pink);color:#fff;border:0;border-radius:999px;padding:13px 32px;font-size:16px;font-weight:500;letter-spacing:.06em}
 .credit{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));font-size:13px;letter-spacing:.16em;color:var(--muted);padding:0 16px}

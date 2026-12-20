@@ -1,4 +1,5 @@
 import './globals.css';
+import './clip-ui.css';
 
 export const metadata = {
   title: { default: 'CLIP · Compass for Laws, Institutional rules & Practice', template: '%s · CLIP' },
@@ -13,7 +14,7 @@ export default function RootLayout({ children }) {
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Archivo:wght@800&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Archivo:wght@800;900&display=swap" rel="stylesheet" />
       </head>
       <body>{children}</body>
     </html>

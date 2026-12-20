@@ -19,12 +19,16 @@ export default async function AreaTree({ params }) {
   const { id } = await params;
   const area = areas.find((x) => x.id === id);
   if (!area) notFound();
-  const branches = (trees[id] || []).map((b) => ({
+
+  const branches = await Promise.all((trees[id] || []).map(async (b) => ({
     t: b.t,
-    l: b.l.map((l) => l.law
-      ? { name: l.name, ref: artLabel(getLaw(l.law), l.art) || l.ref, href: `/laws/${l.law}/${l.art}` }
-      : { name: l.name, ref: l.ref })
-  }));
+    l: await Promise.all(b.l.map(async (l) => {
+      if (!l.law) return { name: l.name, ref: l.ref };
+      const law = await getLaw(l.law);
+      return { name: l.name, ref: artLabel(law, l.art) || l.ref, href: `/laws/${l.law}/${l.art}` };
+    })),
+  })));
+
   return (
     <>
       <TopBar on="areas" />

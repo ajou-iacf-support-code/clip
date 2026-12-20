@@ -1,5 +1,6 @@
 import TopBar from '@/components/TopBar';
 import ResultView from '@/components/ResultView';
+import SaveHistory from '@/components/SaveHistory';
 import { searchLaws } from '@/lib/laws';
 import { buildRefs } from '@/lib/refs';
 import { logSearch } from '@/lib/searchlog';
@@ -18,7 +19,7 @@ export default async function SearchPage({ searchParams }) {
   if (!query) {
     return (
       <>
-        <TopBar on="search" />
+        <TopBar on="search" w={900} />
         <section className="wrap" style={{ maxWidth: 900 }}>
           <h2>통합 검색</h2>
           <form className="sbar" action="/search">
@@ -47,9 +48,21 @@ export default async function SearchPage({ searchParams }) {
   const t = norm(query);
   const relTerms = terms.filter((x) => norm(x.term).includes(t) || t.includes(norm(x.term))).map((x) => x.term);
 
+  // '찾아본 업무'에 남길 내용: 검색어 · 요약 · 관련 조문 · 관련 업무팁
+  const lawItems = items.filter((i) => i.group !== 'tip');
+  const tipItems = items.filter((i) => i.group === 'tip');
+  const summary = sentences.slice(0, 2).map((x) => x.text).join(' ');
+  const entry = {
+    q: query,
+    summary: summary.length > 220 ? summary.slice(0, 220) + '…' : summary,
+    laws: lawItems.slice(0, 4).map((i) => ({ badge: i.badge, title: i.title, sub: i.sub, href: i.href })),
+    tips: tipItems.slice(0, 4).map((i) => ({ badge: i.badge, title: i.title }))
+  };
+
   return (
     <>
       <TopBar on="search" q={query} />
+      <SaveHistory entry={entry} />
       <section className="c-wrap wide">
         <form className="sbar c-sbar" action="/search">
           <input name="q" defaultValue={query} aria-label="검색어" placeholder="규정·업무 검색" />
@@ -57,8 +70,8 @@ export default async function SearchPage({ searchParams }) {
         </form>
         <ResultView
           q={query}
-          laws={items.filter((i) => i.group !== 'tip')}
-          tips={items.filter((i) => i.group === 'tip')}
+          laws={lawItems}
+          tips={tipItems}
           sentences={sentences}
           narrow={{ route: route && { title: route.title, steps: route.checks.length }, terms: relTerms }}
         />

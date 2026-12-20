@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Highlight from '@/components/Highlight';
+import { addRecentArt } from '@/lib/clipstore';
 
 const norm = (s) => s.replace(/\s+/g, '').toLowerCase();
 function paraClass(t) {
@@ -15,6 +16,12 @@ export default function LawView({ law, slug, q }) {
   const [active, setActive] = useState(slug || '');
   const [copied, setCopied] = useState('');
   const terms = (q || '').split(/\s+/).filter(Boolean);
+
+  // 연 조문을 '최근 본 조문'에 남기기
+  useEffect(() => {
+    const a = law.articles.find((x) => x.slug === active);
+    if (a) addRecentArt({ name: law.name, no: a.no, href: `/laws/${law.id}/${a.slug}` });
+  }, [active, law]);
 
   useEffect(() => {
     if (!slug) return;

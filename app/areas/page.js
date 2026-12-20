@@ -2,10 +2,12 @@ import Link from 'next/link';
 import TopBar from '@/components/TopBar';
 import LawCards from '@/components/LawCards';
 import { areas } from '@/content/navigator';
+import { getLaws } from '@/lib/laws';
 
 export const metadata = { title: '업무영역' };
 
-export default function Areas() {
+export default async function Areas() {
+  const laws = await getLaws();
   return (
     <>
       <TopBar on="areas" />
@@ -27,7 +29,7 @@ export default function Areas() {
         </div>
         <h3 className="sec-title">법령 원문</h3>
         <p className="lead">조문을 바로 열어 볼 수 있습니다.</p>
-        <LawCards />
+        <LawCards laws={laws} />
       </section>
     </>
   );

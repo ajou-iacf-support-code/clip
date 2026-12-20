@@ -25,6 +25,12 @@ function here() {
   const q = new URLSearchParams(location.search).get('q');
   return q || document.title.replace(/\s*·\s*CLIP.*$/, '');
 }
+// 링크에 붙일 화면 이름: '통합 검색 · 숙박비', '여비규정 제16조(…)'
+function pageName() {
+  const base = document.title.replace(/\s*·\s*CLIP.*$/, '');
+  const q = new URLSearchParams(location.search).get('q');
+  return q && !base.includes(q) ? `${base} · ${q}` : base;
+}
 const SumIcon = () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 11h16M4 16h10" /></svg>);
 const ArtIcon = () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7z" /><path d="M15 3v4h4" /><path d="M10 12h6M10 16h6" /></svg>);
 const LinkIcon = () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>);
@@ -60,6 +66,14 @@ export default function SideRails({ w = 1000 }) {
   const [copies, setCopies] = useState({ sum: [], art: [], link: [] });
   const [pop, setPop] = useState('');
   const [again, setAgain] = useState(-1);
+  const [linked, setLinked] = useState(false);
+  const copyPageLink = () => {
+    const url = location.href;
+    addCopy(url, 'link', pageName());
+    navigator.clipboard?.writeText(url).catch(() => {});
+    setLinked(true);
+    setTimeout(() => setLinked(false), 1200);
+  };
   const [scale, setScale] = useState(1);
   const [dark, toggleDark] = useTheme();
 
@@ -98,8 +112,8 @@ export default function SideRails({ w = 1000 }) {
       if (!t.trim()) return;
       // 어디서 복사했는지로 종류를 정합니다: 요약 상자 → 요약, 조문 원문 → 조문, 그 밖은 내용으로 판단
       const node = sel.anchorNode?.nodeType === 1 ? sel.anchorNode : sel.anchorNode?.parentElement;
-      const kind = /^https?:\/\/\S+$/.test(t.trim()) ? 'link'
-        : node?.closest?.('.c-mid, .c-hsm') ? 'sum'
+      if (/^https?:\/\/\S+$/.test(t.trim())) return; // 주소 글자는 담지 않음 (링크는 단추로)
+      const kind = node?.closest?.('.c-mid, .c-hsm') ? 'sum'
         : node?.closest?.('.arts, .art') ? 'art'
         : undefined;
       addCopy(t, kind, here());
@@ -222,12 +236,21 @@ export default function SideRails({ w = 1000 }) {
             <b>{COPY_KINDS.find((x) => x[0] === pop)[2]}</b>
             <button onClick={() => setPop('')} aria-label="닫기">×</button>
           </div>
-          {(copies[pop] || []).length === 0 && <p className="c-none">아직 없어요. 화면에서 글을 선택해 복사하면 여기에 모입니다.</p>}
+          {pop === 'link' && (
+            <button className="c-lk c-cp c-pagelink" onClick={copyPageLink}>
+              <LinkIcon /><span>{linked ? '복사했어요' : '이 페이지 링크 복사'}</span>
+            </button>
+          )}
+          {(copies[pop] || []).length === 0 && (
+            <p className="c-none">{pop === 'link' ? '위 단추를 누르면 지금 보는 화면의 주소가 복사되고 여기에 모입니다.' : '아직 없어요. 화면에서 글을 선택해 복사하면 여기에 모입니다.'}</p>
+          )}
           {(copies[pop] || []).map((c, i) => (
             <div key={c.at + '-' + i} className="c-pi">
-              <p>{c.text.length > 90 ? c.text.slice(0, 90) + '…' : c.text}</p>
+              {pop === 'link'
+                ? <><a href={c.text} className="c-pl">{c.from || c.text}</a><p className="c-url">{decodeURI(c.text).replace(/^https?:\/\//, '')}</p></>
+                : <p>{c.text.length > 90 ? c.text.slice(0, 90) + '…' : c.text}</p>}
               <div className="c-pm">
-                <small>{when(c.at)}{c.from ? ` · ${c.from}` : ''}</small>
+                <small>{when(c.at)}{pop !== 'link' && c.from ? ` · ${c.from}` : ''}</small>
                 <button onClick={() => navigator.clipboard?.writeText(c.text).then(() => { setAgain(i); setTimeout(() => setAgain(-1), 1200); })}>
                   {again === i ? '복사됨' : '다시 복사'}
                 </button>

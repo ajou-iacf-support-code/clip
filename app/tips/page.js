@@ -1,0 +1,87 @@
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import TopBar from '@/components/TopBar';
+import DeleteTip from '@/components/DeleteTip';
+import { BulbIcon, LockIcon, PeopleIcon } from '@/components/Icons';
+import { currentUser } from '@/auth';
+import { myTips, publicTips } from '@/lib/tipsdb';
+import { refInfo, ymd } from '@/lib/tipview';
+
+export const metadata = { title: 'my TIP' };
+export const dynamic = 'force-dynamic';
+
+export default async function TipsPage({ searchParams }) {
+  const user = await currentUser();
+  if (!user) redirect('/login?next=/tips');
+  const { tab = 'mine', f = 'all' } = await searchParams;
+
+  const [mine, pub] = await Promise.all([myTips(user.email), publicTips()]);
+  const pubCount = pub.length;
+  const meCount = mine.filter((t) => t.visibility === 'me').length;
+  const list = tab === 'pub' ? pub : mine.filter((t) => (f === 'me' ? t.visibility === 'me' : f === 'pub' ? t.visibility === 'pub' : true));
+  const refs = await refInfo(list);
+  const link = (o) => '/tips?' + new URLSearchParams({ tab, f, ...o }).toString();
+
+  return (
+    <>
+      <TopBar on="tips" />
+      <section className="c-wrap tips">
+        <h2 className="c-h2"><span className="ic"><BulbIcon /></span>my TIP</h2>
+        <p className="lead">내가 정리한 업무팁이에요. 공개한 팁은 다른 사람의 통합검색에도 나옵니다.</p>
+        <div className="c-ttabs">
+          <Link href="/tips" className={tab !== 'pub' ? 'on' : ''}>내 팁 {mine.length}</Link>
+          <Link href="/tips?tab=pub" className={tab === 'pub' ? 'on' : ''}>공개 팁 모아보기 {pubCount}</Link>
+        </div>
+        <div className="c-tbar">
+          {tab !== 'pub' ? (
+            <div className="c-fl">
+              <Link href={link({ f: 'all' })} className={f === 'all' ? 'on' : ''}>전체</Link>
+              <Link href={link({ f: 'me' })} className={f === 'me' ? 'on' : ''}>🔒 나만 보기 {meCount}</Link>
+              <Link href={link({ f: 'pub' })} className={f === 'pub' ? 'on' : ''}>👥 공개 {mine.length - meCount}</Link>
+            </div>
+          ) : <p className="c-tsub">다른 사람이 공개한 팁이에요. 내 팁은 내 팁 탭에서 고칠 수 있어요.</p>}
+          <Link href="/tips/new" className="c-tnew">+ 새 팁 쓰기</Link>
+        </div>
+
+        {list.length === 0 && (
+          <div className="c-hempty">
+            {tab === 'pub' ? '아직 공개된 팁이 없어요.' : <>아직 쓴 팁이 없어요. <Link href="/tips/new">첫 팁 쓰기</Link></>}
+          </div>
+        )}
+
+        {list.map((t) => {
+          const mineTip = t.ownerEmail === user.email;
+          return (
+            <article key={t.id} id={'tip-' + t.id} className="c-hc" data-toc={t.title}>
+              <div className="c-hh">
+                <span className="c-htt">{t.title}</span>
+                {t.visibility === 'pub'
+                  ? <span className="c-tvis pub"><PeopleIcon />공개</span>
+                  : <span className="c-tvis me"><LockIcon />나만 보기</span>}
+              </div>
+              {t.tags.length > 0 && <div className="c-ttg">{t.tags.map((g) => <span key={g}>#{g}</span>)}</div>}
+              {t.body && <div className="c-tbody">{t.body}</div>}
+              {t.refs.length > 0 && (
+                <div className="c-trefs">
+                  {t.refs.map((k, i) => (
+                    <Link key={k} href={refs[k]?.href || '/laws'} className="c-hch"><i>{i + 1}</i>{refs[k]?.label || k}</Link>
+                  ))}
+                </div>
+              )}
+              <div className="c-tfoot">
+                <span>{tab === 'pub' ? `${t.ownerName} · ` : ''}수정 {ymd(t.updatedAt)}</span>
+                {mineTip && (
+                  <span className="c-tbtns">
+                    <Link href={`/tips/${t.id}/edit`} className="c-tbtn">수정</Link>
+                    <DeleteTip id={t.id} />
+                  </span>
+                )}
+              </div>
+            </article>
+          );
+        })}
+        <p className="c-foot">공개한 팁은 아주대 계정으로 로그인한 사람과 통합검색에 보입니다. 개인정보·내부 자료는 공개하지 마세요.</p>
+      </section>
+    </>
+  );
+}

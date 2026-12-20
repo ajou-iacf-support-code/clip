@@ -11,7 +11,7 @@
 .c-tab:hover{color:var(--ac)}
 .c-tab.on{font-weight:700;color:var(--tc);border-color:color-mix(in srgb,var(--tc) 40%,transparent);background:color-mix(in srgb,var(--tc) 12%,transparent)}
 .t-search{--tc:var(--ac)}.t-navi{--tc:var(--c-navi)}.t-dict{--tc:var(--c-green)}.t-ai{--tc:var(--pink2)}
-.c-sub{margin-left:auto;display:flex;gap:4px}
+.c-sub{margin-left:auto;display:flex;align-items:center;gap:4px}
 .c-hist{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:14px;color:var(--sub);border:1px solid transparent;white-space:nowrap}
 .c-hist svg{font-size:17px}
 .c-hist:hover{color:var(--ac)}
@@ -270,4 +270,83 @@ a.c-card{display:block}a.c-card:hover{border-color:var(--line2)}
 :root[data-theme=light] .mbox.c-dict{--c:#2E7D5B}
 :root[data-theme=light] .mbox.c-ai{--c:#D81B60}
 :root[data-theme=light] a.mbox:hover,:root[data-theme=light] a.mbox:focus-visible{background:color-mix(in srgb,var(--c) 13%,transparent);border-color:color-mix(in srgb,var(--c) 55%,transparent);color:var(--c)}
+}
+
+/* 로그인 · 이름표 */
+.c-login{margin-left:4px;padding:7px 14px;border-radius:999px;background:var(--indigo);color:#fff;font-size:13.5px;font-weight:700;white-space:nowrap}
+.c-mewrap{position:relative;margin-left:4px}
+.c-me{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 4px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px;color:var(--ink);white-space:nowrap}
+.c-me.ghost{width:34px;height:34px;border:0;background:none;padding:0;margin-left:4px}
+.c-me i{flex:none;font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--ac);color:var(--surface);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.c-memenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:200px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 10px 28px var(--shadow);display:flex;flex-direction:column}
+.c-memenu small{padding:4px 8px 8px;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.c-memenu a,.c-memenu button{display:block;width:100%;text-align:left;padding:7px 8px;border:0;background:none;border-radius:8px;font-size:13.5px;color:var(--ink)}
+.c-memenu a:hover,.c-memenu button:hover{background:var(--surface2);color:var(--ac)}
+.c-login-wrap{min-height:calc(100vh - 110px);display:flex;align-items:center;justify-content:center;padding:20px 16px 40px}
+.c-login-card{width:100%;max-width:420px;background:var(--surface);border:1.5px solid var(--line);border-radius:24px;padding:36px 30px;text-align:center;box-shadow:0 12px 36px var(--shadow)}
+.c-login-card h1{margin:0;font-family:Archivo,sans-serif;font-weight:900;font-size:52px;color:var(--ac)}
+.c-login-card>p{margin:6px 0 22px;color:var(--sub);font-size:15px}
+.c-login-err{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:var(--warnbg);color:var(--warnfg);font-size:13.5px;line-height:1.5;text-align:left}
+.c-gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:13px;font-size:15.5px;font-weight:700;color:var(--ink);background:var(--surface)}
+.c-gbtn:hover{border-color:var(--ac)}
+.c-login-note{margin-top:14px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.c-login-list{text-align:left;margin:22px 0 0;padding:16px 18px;border-radius:14px;background:var(--refbg);font-size:13.5px;color:var(--text2);line-height:1.9}
+.c-login-list b{display:block;font-size:12px;color:var(--note)}
+
+/* my TIP */
+.c-ttabs{display:flex;gap:18px;border-bottom:1.5px solid var(--line);margin:0 0 16px}
+.c-ttabs a{padding:0 2px 10px;font-size:15px;color:var(--sub)}
+.c-ttabs a.on{color:var(--ac);font-weight:800;border-bottom:3px solid var(--ac);margin-bottom:-1.5px}
+.c-tbar{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.c-tbar .c-fl{margin:0}
+.c-fl a{padding:6px 14px;border-radius:999px;border:1px solid var(--line);font-size:13.5px;color:var(--sub);background:var(--surface);white-space:nowrap}
+.c-fl a.on{background:var(--ac);color:var(--surface);border-color:var(--ac);font-weight:700}
+.c-tsub{margin:0;font-size:13.5px;color:var(--muted)}
+.c-tnew{margin-left:auto;padding:9px 18px;border-radius:999px;background:var(--indigo);color:#fff;font-weight:700;font-size:14px;white-space:nowrap}
+.c-tvis{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.c-tvis.me{background:var(--procbg);color:var(--procfg)}
+.c-tvis.pub{background:var(--c-gbg);color:var(--c-gfg)}
+.c-ttg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.c-ttg span{font-size:12px;color:var(--sub);background:var(--c-tag);padding:2px 9px;border-radius:999px}
+.c-tbody{margin:10px 0 12px;font-size:14.5px;line-height:1.65;color:var(--text2);white-space:pre-line}
+.c-trefs{display:flex;flex-wrap:wrap;gap:6px}
+.c-trefs .c-hch{margin:0}
+.c-tfoot{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.c-tbtns{margin-left:auto;display:flex;gap:6px}
+.c-tbtn{display:inline-block;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--sub);font-size:12.5px}
+.c-tbtn:hover{border-color:var(--ac);color:var(--ac)}
+.c-tform{background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:24px 26px}
+.c-tf{margin-bottom:18px}
+.c-tf>label{display:block;font-size:13px;font-weight:700;color:var(--note);margin-bottom:7px}
+.c-tf>label span{font-weight:400}
+.c-tin{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:15px;background:var(--surface2);color:var(--ink);outline:0;font-family:inherit}
+.c-tin:focus{border-color:var(--ac)}
+.c-tta{min-height:150px;line-height:1.7;resize:vertical}
+.c-tchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.c-tchips .c-hch{margin:0}
+.c-tx{border:0;background:none;color:var(--muted);font-size:15px;line-height:1;padding:0 0 0 6px}
+.c-tadd{font-size:13px;color:var(--ac);border:1.5px dashed var(--ac);border-radius:10px;padding:6px 12px;background:none}
+.c-tfind{position:relative;display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.c-tfind .c-tin{flex:1;min-width:200px}
+.c-thits{width:100%;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.c-thits button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 12px;font-size:13.5px;color:var(--text2)}
+.c-thits button:last-child{border:0}
+.c-thits button:hover{background:var(--surface2)}
+.c-thits b{color:var(--ac)}
+.c-ttags span{display:inline-flex;align-items:center;font-size:12.5px;color:var(--sub);background:var(--c-tag);padding:3px 4px 3px 10px;border-radius:999px}
+.c-ttagin{border:1.5px dashed var(--line);border-radius:999px;padding:4px 12px;font-size:12.5px;background:none;color:var(--ink);outline:0;width:130px}
+.c-tradio{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.c-tradio button{text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--sub);line-height:1.5;background:var(--surface)}
+.c-tradio button b{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--ink);margin-bottom:3px}
+.c-tradio button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--surface))}
+.c-terr{margin:0 0 10px;color:var(--warnfg);font-size:13.5px}
+.c-tact{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+.c-tact .no,.c-tact .ok{padding:11px 22px;border-radius:999px;font-weight:700;font-size:15px}
+.c-tact .no{border:1px solid var(--line);color:var(--sub)}
+.c-tact .ok{background:var(--indigo);color:#fff;border:0}
+.c-tact .ok:disabled{opacity:.6}
+@media (max-width:640px){
+  .c-me{padding:3px;margin-left:auto}.c-me span{display:none}.c-mewrap{margin-left:auto}
+  .c-tbar{flex-wrap:wrap}.c-fl a{padding:6px 11px;font-size:12.5px}.c-tnew{width:100%;text-align:center;margin:2px 0 0}
+  .c-tform{padding:18px 16px}.c-tradio{grid-template-columns:1fr}
 }

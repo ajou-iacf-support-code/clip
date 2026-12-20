@@ -1,0 +1,46 @@
+'use server';
+// my TIP 저장·삭제, 로그인·로그아웃 (서버에서만 실행)
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { auth, signIn, signOut, currentUser } from '@/auth';
+import { createTip, updateTip, deleteTip } from '@/lib/tipsdb';
+
+export async function loginAction(formData) {
+  const next = String(formData.get('next') || '/tips');
+  await signIn('google', { redirectTo: next.startsWith('/') ? next : '/tips' });
+}
+
+export async function logoutAction() {
+  await signOut({ redirectTo: '/' });
+}
+
+export async function saveTipAction(input) {
+  const user = await currentUser();
+  if (!user) return { error: '로그인이 필요합니다. 다시 로그인해 주세요.' };
+  try {
+    if (input.id) {
+      const ok = await updateTip(user, input.id, input);
+      if (!ok) return { error: '내가 쓴 팁만 고칠 수 있어요.' };
+    } else {
+      await createTip(user, input);
+    }
+  } catch (e) {
+    return { error: e.message || '저장하지 못했어요.' };
+  }
+  revalidatePath('/tips');
+  redirect('/tips');
+}
+
+export async function deleteTipAction(formData) {
+  const user = await currentUser();
+  if (!user) redirect('/login?next=/tips');
+  await deleteTip(user, String(formData.get('id')));
+  revalidatePath('/tips');
+  redirect('/tips');
+}
+
+// 위쪽 이름표용 (화면에서 로그인 여부 확인)
+export async function whoAmI() {
+  const s = await auth();
+  return s?.user ? { name: s.user.name || s.user.email, email: s.user.email } : null;
+}

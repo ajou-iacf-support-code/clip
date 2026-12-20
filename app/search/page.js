@@ -4,6 +4,8 @@ import SaveHistory from '@/components/SaveHistory';
 import { searchLaws } from '@/lib/laws';
 import { buildRefs } from '@/lib/refs';
 import { logSearch } from '@/lib/searchlog';
+import { searchTips } from '@/lib/tipsdb';
+import { currentUser } from '@/auth';
 import { findTips } from '@/content/tips';
 import { matchRoute } from '@/content/routes';
 import { terms } from '@/content/terms';
@@ -35,12 +37,16 @@ export default async function SearchPage({ searchParams }) {
   await logSearch(query);
   const hits = (await searchLaws(query, 5));
   const tipList = findTips(query, 4);
-  const keys = [...hits.map((h) => `${h.law}/${h.slug}`), ...tipList.map((t) => `tip:${t.id}`)];
-  const { items, byKey } = await buildRefs(keys);
+  // my TIP: 공개 팁 + (로그인했다면) 내 팁
+  const user = await currentUser().catch(() => null);
+  const userTips = await searchTips(query, user?.email, 4);
+  const keys = [...hits.map((h) => `${h.law}/${h.slug}`), ...userTips.map((t) => `utip:${t.id}`), ...tipList.map((t) => `tip:${t.id}`)];
+  const { items, byKey } = await buildRefs(keys, userTips);
 
   // 요약: 지금은 찾은 조문과 팁을 발췌해 문장으로 보여 줍니다 (AI 요약은 나중에)
   const sentences = [
     ...hits.slice(0, 3).map((h) => ({ text: `${byKey[`${h.law}/${h.slug}`]?.title}(${h.title}): ${h.snippet}`, refs: [`${h.law}/${h.slug}`] })),
+    ...userTips.slice(0, 1).map((t) => ({ text: `${t.title}: ${t.body.slice(0, 120)}`, refs: [`utip:${t.id}`] })),
     ...tipList.slice(0, 2).map((t) => ({ text: t.body, refs: [`tip:${t.id}`] }))
   ];
 

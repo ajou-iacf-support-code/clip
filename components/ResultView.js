@@ -106,7 +106,7 @@ export default function ResultView({ q, laws, tips, sentences, narrow }) {
         </section>
 
         <section className="c-col">
-          <h3>업무팁 <em>{tips.length}건 · 예시</em></h3>
+          <h3>업무팁 <em>{tips.length}건</em></h3>
           {tips.map((it) => card(it))}
           {!tips.length && <p className="c-none">관련 업무팁이 없습니다.</p>}
         </section>

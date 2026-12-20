@@ -15,7 +15,12 @@ export default async function TipsPage({ searchParams }) {
   if (!user) redirect('/login?next=/tips');
   const { tab = 'mine', f = 'all' } = await searchParams;
 
-  const [mine, pub] = await Promise.all([myTips(user.email), publicTips()]);
+  let mine = [], pub = [], dbErr = '';
+  try {
+    [mine, pub] = await Promise.all([myTips(user.email), publicTips()]);
+  } catch (e) {
+    dbErr = String(e?.message || e).slice(0, 200);
+  }
   const pubCount = pub.length;
   const meCount = mine.filter((t) => t.visibility === 'me').length;
   const list = tab === 'pub' ? pub : mine.filter((t) => (f === 'me' ? t.visibility === 'me' : f === 'pub' ? t.visibility === 'pub' : true));
@@ -43,7 +48,9 @@ export default async function TipsPage({ searchParams }) {
           <Link href="/tips/new" className="c-tnew">+ 새 팁 쓰기</Link>
         </div>
 
-        {list.length === 0 && (
+        {dbErr && <div className="c-login-err">팁을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요. (원인: {dbErr})</div>}
+
+        {!dbErr && list.length === 0 && (
           <div className="c-hempty">
             {tab === 'pub' ? '아직 공개된 팁이 없어요.' : <>아직 쓴 팁이 없어요. <Link href="/tips/new">첫 팁 쓰기</Link></>}
           </div>

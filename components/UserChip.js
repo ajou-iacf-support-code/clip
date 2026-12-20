@@ -19,18 +19,20 @@ export default function UserChip() {
     return () => document.removeEventListener('click', close);
   }, [open]);
 
-  if (me === undefined) return <span className="c-me ghost" aria-hidden="true" />;
+  if (me === undefined) return <span className="c-uchip ghost" aria-hidden="true" />;
   if (!me) return <Link href="/login" className="c-login">로그인</Link>;
 
   return (
     <span className="c-mewrap" ref={box}>
-      <button className="c-me" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <i>{me.name.slice(0, 1)}</i><span>{me.name} ▾</span>
+      <button className="c-uchip" onClick={() => setOpen(!open)} aria-expanded={open} title={me.name}>
+        <i>{me.name.slice(0, 1)}</i><span><em>{me.name}</em><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5L5 7l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
       </button>
       {open && (
         <span className="c-memenu">
+          <b>{me.name}</b>
           <small>{me.email}</small>
           <Link href="/tips">내 팁 보기</Link>
+          {me.admin && <Link href="/admin">사용자 관리</Link>}
           <form action={logoutAction}><button>로그아웃</button></form>
         </span>
       )}

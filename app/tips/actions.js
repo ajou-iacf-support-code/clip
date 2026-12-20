@@ -2,8 +2,9 @@
 // my TIP 저장·삭제, 로그인·로그아웃 (서버에서만 실행)
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { auth, signIn, signOut, currentUser } from '@/auth';
+import { signIn, signOut, currentUser } from '@/auth';
 import { createTip, updateTip, deleteTip } from '@/lib/tipsdb';
+import { isAdmin } from '@/lib/usersdb';
 
 export async function loginAction(formData) {
   const next = String(formData.get('next') || '/tips');
@@ -41,6 +42,6 @@ export async function deleteTipAction(formData) {
 
 // 위쪽 이름표용 (화면에서 로그인 여부 확인)
 export async function whoAmI() {
-  const s = await auth();
-  return s?.user ? { name: s.user.name || s.user.email, email: s.user.email } : null;
+  const u = await currentUser();
+  return u ? { name: u.name, email: u.email, admin: isAdmin(u.email) } : null;
 }

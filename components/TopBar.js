@@ -12,7 +12,7 @@ const TABS = [
 ];
 
 // 화면마다 본문 폭이 달라서, 위쪽 줄과 양옆 도구를 본문 폭에 맞춥니다
-const WIDTH = { search: 1280, navi: 1000, dict: 1000, ai: 1000, history: 1000, tips: 1000 };
+const WIDTH = { search: 1280, navi: 1000, dict: 1000, ai: 1000, history: 1000, tips: 1000, admin: 1000 };
 
 export default function TopBar({ on, q = '', w }) {
   const width = w || WIDTH[on] || 1000;

@@ -144,7 +144,10 @@ a.c-card{display:block}a.c-card:hover{border-color:var(--line2)}
 @media (max-width:899px){
   .c-top{flex-wrap:wrap;row-gap:6px}
   .top .c-sub{margin-left:0;width:100%}
-  .c-hist{height:30px;padding:0 10px;font-size:12.5px}
+  .c-hist{height:30px;padding:0 8px;gap:4px;font-size:12.5px}
+  .c-hist svg{font-size:15px}
+  .top .c-sub{gap:0;padding-right:2px;box-sizing:border-box}
+  .top .c-sub .c-login{height:30px;padding:0 13px;margin-left:auto;font-size:12.5px}
   .c-tab{padding:5px 9px;font-size:12.5px}
   .c-wrap,.c-wrap.navi,.c-wrap.ai{padding:12px 14px 40px}
   .c-wrap.navi .c-route,.c-wrap.navi .c-note,.c-wrap.ai .c-ai{margin-right:30px}
@@ -386,3 +389,5 @@ a.c-card{display:block}a.c-card:hover{border-color:var(--line2)}
   .c-uname{grid-column:1}.c-umail{grid-column:1;font-size:13px}.c-udate{grid-column:1}
   .c-urow form,.c-urow>span:last-child{grid-column:2;grid-row:1/4}
 }
+
+@media (max-width:359px){.c-hist svg{display:none}.c-hist{padding:0 6px}}

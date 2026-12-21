@@ -499,3 +499,13 @@ a.c-card{display:block}a.c-card:hover{border-color:var(--line2)}
 .home-user .c-login,.home-user .c-uchip,.home-user .c-mewrap{margin-left:0}
 .home-user .c-uchip.ghost{width:34px}
 @media (max-width:640px){.home-user .c-uchip span{display:inline-flex}.home-user .c-uchip{padding:0 12px 0 4px;height:34px}}
+
+/* 요약으로 돌아가기 막대 · 위로 가기 */
+.c-backwrap{position:sticky;top:0;z-index:20;margin:0 auto;padding:0 16px;box-sizing:border-box}
+.c-backbar{box-shadow:0 6px 18px var(--shadow);display:flex;align-items:center;gap:8px;margin:8px 0 0;padding:0 6px 0 14px;height:42px;border-radius:12px;background:var(--indigo);color:#fff}
+.c-backbar a{flex:1;min-width:0;color:#fff;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-backbar button{flex:none;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:20px;line-height:1}
+.c-backbar button:hover{background:rgba(255,255,255,.15)}
+button.c-lk.c-up{width:100%;font:inherit;font-size:12.5px;text-align:left;cursor:pointer;margin-top:10px}
+@media print{.c-backwrap{display:none}}
+html:has(.c-backbar) [id^="a-"]{scroll-margin-top:64px}

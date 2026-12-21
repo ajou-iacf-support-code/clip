@@ -88,9 +88,21 @@ export default function AiAnswer({ q = '', loggedIn, enabled, auto = false, stan
     }
   };
 
+  // 받은 답은 이 탭에 저장해 두고, 근거를 보고 돌아왔을 때 다시 묻지 않고 보여 줍니다 (횟수 절약)
+  const cacheKey = `clip:ai:${standalone ? 'ai' : 's'}:${q}`;
   useEffect(() => {
-    if (!started.current && auto && q && loggedIn && enabled) { started.current = true; ask(q); }
+    if (started.current || !loggedIn || !enabled) return;
+    started.current = true;
+    try {
+      const c = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+      if (c?.turns?.length) { setTurns(c.turns); setLeft(c.left ?? null); return; }
+    } catch {}
+    if (auto && q) ask(q);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!turns.length || busy) return;
+    try { sessionStorage.setItem(cacheKey, JSON.stringify({ turns: turns.filter((t) => t.status === 'done'), left })); } catch {}
+  }, [turns, busy, left]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (turns.length > 1) endRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [turns.length]);
 
   // ── 쓸 수 없는 경우 ──

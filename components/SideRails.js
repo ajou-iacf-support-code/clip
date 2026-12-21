@@ -181,6 +181,9 @@ export default function SideRails({ w = 1000 }) {
           <Link href="/route" className="c-lk"><NaviIcon /><span className="c-lw"><small>job</small><b>NAVIGATOR</b></span></Link>
           <Link href="/dict" className="c-lk"><DictIcon /><span className="c-lw"><small>open</small><b>DICTIONARY</b></span></Link>
           <Link href="/ai" className="c-lk"><AiIcon /><span className="c-lw"><small>ask</small><b>A.I.</b></span></Link>
+          <button type="button" className="c-lk c-up" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg><span>위로 가기</span>
+          </button>
         </div>
         {toc.length > 0 && (
           <div className="c-tool">

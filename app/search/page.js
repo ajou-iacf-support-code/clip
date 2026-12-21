@@ -3,6 +3,7 @@ import SearchInput from '@/components/SearchInput';
 import ResultView from '@/components/ResultView';
 import SaveHistory from '@/components/SaveHistory';
 import AiAnswer from '@/components/AiAnswer';
+import BackMark from '@/components/BackMark';
 import { looksLikeQuestion } from '@/lib/aiq';
 import { findArticles } from '@/lib/aisearch';
 import { searchLaws } from '@/lib/laws';
@@ -85,6 +86,7 @@ export default async function SearchPage({ searchParams }) {
           <SearchInput name="q" defaultValue={query} aria-label="검색어" placeholder="규정·업무 검색" />
           <button>찾기</button>
         </form>
+        <BackMark q={query}>
         <AiAnswer key={query} q={query} loggedIn={Boolean(user)} enabled={Boolean(process.env.ANTHROPIC_API_KEY)} auto={looksLikeQuestion(query)} />
         <ResultView
           q={query}
@@ -93,6 +95,7 @@ export default async function SearchPage({ searchParams }) {
           sentences={sentences}
           narrow={{ route: route && { title: route.title, steps: route.checks.length }, terms: relTerms }}
         />
+        </BackMark>
         <p className="c-foot">출처: 법제처 국가법령정보 · 아주대학교 규정집 · 업무팁(예시) | 최신본은 원문 확인</p>
       </section>
     </>

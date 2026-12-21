@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import SideRails from '@/components/SideRails';
 import UserChip from '@/components/UserChip';
+import BackBar from '@/components/BackBar';
 import { HistIcon, LawIcon, BulbIcon } from '@/components/Icons';
 
 // 위쪽 메뉴: 통합 / job NAVI. / open DICT. / ask A.I. + 오른쪽 '찾아본 업무' · '법령 원문' · 'my TIP' · 로그인
@@ -33,6 +34,7 @@ export default function TopBar({ on, q = '', w }) {
           <UserChip />
         </nav>
       </div>
+      <div className="c-backwrap" style={{ maxWidth: width }}><BackBar /></div>
       <SideRails w={width} />
     </>
   );

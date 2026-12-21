@@ -1,9 +1,12 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { markBack } from '@/components/BackMark';
 
 // 통합 검색 결과: PC는 3단(근거 · 요약 · 업무팁), 휴대폰은 좌우로 미는 3쪽 화면
 export default function ResultView({ q, laws, tips, sentences, narrow }) {
+  const router = useRouter();
   const wrap = useRef(null), pager = useRef(null), mid = useRef(null);
   const [line, setLine] = useState(null);   // PC 연결선
   const [hl, setHl] = useState(null);       // 강조할 카드 key
@@ -40,8 +43,8 @@ export default function ResultView({ q, laws, tips, sentences, narrow }) {
 
   // 휴대폰: 번호를 누르면 해당 쪽으로 넘어가 카드를 강조합니다
   const tap = (key) => {
-    if (!mobile()) return;
     const it = byKey[key];
+    if (!mobile()) { if (it.href) { markBack(q); router.push(it.href); } return; }
     go(it.group === 'tip' ? 2 : 0);
     setHl(key);
     setTimeout(() => wrap.current?.querySelector(`[data-key="${CSS.escape(key)}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 380);
@@ -88,8 +91,8 @@ export default function ResultView({ q, laws, tips, sentences, narrow }) {
           <h3>요약 <em>조문 발췌</em></h3>
           <div className="c-mid" ref={mid}>
             <div className="c-mhd">검색어 <em>{q}</em></div>
-            <h2>&ldquo;{q}&rdquo; 관련 근거 요약</h2>
-            <p className="c-hint">번호·알파벳에 마우스를 올리면(휴대폰은 누르면) 근거 자료를 가리킵니다</p>
+            <h2>&ldquo;{q}&rdquo; 관련 요약</h2>
+            <p className="c-hint">번호·알파벳에 마우스를 올리면 근거를 가리키고, 누르면 그 화면으로 갑니다</p>
             {sentences.map((s, i) => (
               <p key={i} className="c-sent">{s.text}{s.refs.map((k) => badge(k))}</p>
             ))}

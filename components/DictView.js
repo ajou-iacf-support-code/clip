@@ -50,14 +50,19 @@ function TermCard({ t: head, data, rank, onOpen }) {
 }
 
 // open DICT.: 초성 상자 + 자주 찾는 단어 + 용어 카드
-export default function DictView({ terms, hot, initialQ }) {
-  const [sel, setSel] = useState(initialQ ? { word: initialQ } : { cho: 'ALL' });
-  const [text, setText] = useState(initialQ || '');
+export default function DictView({ terms, hot, firstCards = {} }) {
+  const [sel, setSel] = useState({ cho: 'ALL' });
+  const [text, setText] = useState('');
+  // 주소에 ?q=단어 가 있으면 그 단어로 (페이지는 미리 만들어 두므로 브라우저에서 읽음)
+  useEffect(() => {
+    const q = new URLSearchParams(location.search).get('q')?.trim();
+    if (q) { setText(q); setSel({ word: q }); }
+  }, []);
   const [recent, setRecent] = useState([]);
   const [shown, setShown] = useState(60);
   useEffect(() => { setShown(60); }, [sel]);
-  const [cards, setCards] = useState({});   // 단어 → 정의·조문 (가져온 것만)
-  const asked = useRef(new Set());
+  const [cards, setCards] = useState(firstCards);   // 단어 → 정의·조문 (가져온 것만)
+  const asked = useRef(new Set(Object.keys(firstCards)));
   useEffect(() => { try { setRecent(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { /* 저장소를 못 쓰는 환경 */ } }, []);
   const remember = (term) => {
     const next = [term, ...recent.filter((x) => x !== term)].slice(0, 12);

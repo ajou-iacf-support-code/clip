@@ -8,7 +8,12 @@ import pg from 'pg';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const lawDir = path.join(root, 'content', 'laws');
 
+// --build: Vercel 배포 때 자동 실행 (DB 주소가 없으면 건너뜀)
 if (!process.env.DATABASE_URL) {
+  if (process.argv.includes('--build')) {
+    console.log('DATABASE_URL 이 없어 규정 넣기를 건너뜁니다.');
+    process.exit(0);
+  }
   console.error('DATABASE_URL 이 없습니다. 먼저 `npx vercel env pull .env.local` 을 실행하세요.');
   process.exit(1);
 }

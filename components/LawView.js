@@ -59,7 +59,7 @@ export default function LawView({ law, slug, q }) {
           <span>약칭 <b>{law.short}</b></span><span>시행 <b>{law.enforced}</b></span>
           <span><b>{law.number}</b></span><span>소관 <b>{law.dept}</b></span>
         </div>
-        <div className="warn">이 원문은 시행 {law.enforced} 기준입니다. 업무에 쓰기 전에 국가법령정보센터(law.go.kr)에서 최신 개정 여부를 확인하세요.</div>
+        <div className="warn">이 원문은 시행 {law.enforced} 기준입니다. 업무에 쓰기 전에 {law.kind === '교내규정' ? '아주대학교 규정집(rules.ajou.ac.kr)' : '국가법령정보센터(law.go.kr)'}에서 최신 개정 여부를 확인하세요.</div>
       </div>
       {(prev || next) && (
         <div className="artnav" style={{ marginBottom: 14 }}>

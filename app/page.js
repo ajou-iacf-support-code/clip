@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import SearchInput from '@/components/SearchInput';
+import UserChip from '@/components/UserChip';
 
 export default function Home() {
   return (
     <section className="home">
+      <div className="home-user"><UserChip /></div>
       <div className="inner">
         <h1 className="title"><span>C</span><span>L</span><span>I</span><span className="ltr-p">P<svg className="clip clip-back" viewBox="-6 6 72 138" aria-hidden="true"><path d="M30 98 L30 38 A12 12 0 0 1 54 38 L54 104 A24 24 0 0 1 6 104 L6 24 A18 18 0 0 1 42 24 L42 90" fill="none" stroke="#D81B60" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" /></svg><svg className="clip clip-front" viewBox="-6 6 72 138" aria-hidden="true"><path d="M6 24 V104 A24 24 0 0 0 30 128" fill="none" stroke="#D81B60" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" /></svg></span></h1>
         <p className="slogan">어려운 업무도, 길은 있습니다</p>

@@ -1,4 +1,5 @@
 import TopBar from '@/components/TopBar';
+import SearchInput from '@/components/SearchInput';
 import ResultView from '@/components/ResultView';
 import SaveHistory from '@/components/SaveHistory';
 import { searchLaws } from '@/lib/laws';
@@ -25,7 +26,7 @@ export default async function SearchPage({ searchParams }) {
         <section className="wrap" style={{ maxWidth: 900 }}>
           <h2>통합 검색</h2>
           <form className="sbar" action="/search">
-            <input name="q" aria-label="검색어" placeholder="규정·업무 검색 (예: 숙박비)" />
+            <SearchInput name="q" aria-label="검색어" placeholder="규정·업무 검색 (예: 숙박비)" />
             <button>찾기</button>
           </form>
           <div className="empty">무엇을 찾아야 할지 모를 때 여기서 시작하세요. 예: 숙박비, 비공개, 재심의</div>
@@ -71,7 +72,7 @@ export default async function SearchPage({ searchParams }) {
       <SaveHistory entry={entry} />
       <section className="c-wrap wide">
         <form className="sbar c-sbar" action="/search">
-          <input name="q" defaultValue={query} aria-label="검색어" placeholder="규정·업무 검색" />
+          <SearchInput name="q" defaultValue={query} aria-label="검색어" placeholder="규정·업무 검색" />
           <button>찾기</button>
         </form>
         <ResultView

@@ -26,24 +26,3 @@ create table if not exists articles (
 );
 
 create index if not exists articles_law_order on articles (law_id, sort_order);
-
-create table if not exists tips (
-  id          bigserial primary key,
-  area_id     text not null,             -- 업무 영역 (예: 'cost', 'contract')
-  title       text not null,
-  body        text not null,
-  law_id      text,                      -- 관련 법령 (선택)
-  art_slug    text,                      -- 관련 조문 (선택)
-  created_at  timestamptz not null default now(),
-  updated_at  timestamptz not null default now()
-);
-
-create table if not exists tree_nodes (
-  id          text primary key,          -- 예: 'cost-1', 'cost-1-2'
-  area_id     text not null,             -- 업무 영역
-  parent_id   text references tree_nodes(id) on delete cascade,
-  label       text not null,             -- 화면에 보이는 이름
-  law_id      text,                      -- 연결 법령 (잎 노드만)
-  art_slug    text,                      -- 연결 조문 (잎 노드만)
-  sort_order  integer not null default 0
-);

@@ -38,7 +38,6 @@ export function toGroups(items) {
   return [
     { key: 'rule', label: '규정', color: 'var(--c-green)', items: items.filter((i) => i.group === 'rule'), empty: '' },
     { key: 'law', label: '법령', color: 'var(--c-blue)', items: items.filter((i) => i.group === 'law'), empty: '' },
-    { key: 'case', label: '판례', color: 'var(--c-orange)', items: [], empty: '법제처 API 연동 후 표시됩니다' },
     { key: 'tip', label: '업무팁', color: 'var(--pink)', items: items.filter((i) => i.group === 'tip'), empty: '' }
   ];
 }

@@ -67,7 +67,6 @@ export default function DictView({ terms, hot, initialQ }) {
               ))}
             </div>
           ))}
-          <div className="c-card dash"><div className="c-term" style={{ color: 'var(--sub)' }}>판례</div><p>관련 판례는 법제처 API 연동 후 표시됩니다</p></div>
         </div>
         {!list.length && <p className="c-none">해당하는 용어가 아직 없습니다.</p>}
       </div>

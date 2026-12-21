@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import SearchInput from '@/components/SearchInput';
 
 export default function Home() {
   return (
@@ -7,7 +8,7 @@ export default function Home() {
         <h1 className="title"><span>C</span><span>L</span><span>I</span><span className="ltr-p">P<svg className="clip clip-back" viewBox="-6 6 72 138" aria-hidden="true"><path d="M30 98 L30 38 A12 12 0 0 1 54 38 L54 104 A24 24 0 0 1 6 104 L6 24 A18 18 0 0 1 42 24 L42 90" fill="none" stroke="#D81B60" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" /></svg><svg className="clip clip-front" viewBox="-6 6 72 138" aria-hidden="true"><path d="M6 24 V104 A24 24 0 0 0 30 128" fill="none" stroke="#D81B60" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" /></svg></span></h1>
         <p className="slogan">어려운 업무도, 길은 있습니다</p>
         <form className="search" action="/search" role="search">
-          <input name="q" aria-label="규정 검색" placeholder="규정·업무 검색 (예: 숙박비)" />
+          <SearchInput name="q" aria-label="규정 검색" placeholder="규정·업무 검색 (예: 숙박비)" />
           <button type="submit" aria-label="검색">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
           </button>

@@ -82,7 +82,6 @@ export default function ResultView({ q, laws, tips, sentences, narrow }) {
           <h3>법령·규정 <em>근거 {laws.length}건</em></h3>
           {laws.map((it) => card(it))}
           {!laws.length && <p className="c-none">맞는 조문이 없습니다.</p>}
-          <div className="c-card dash"><span className="c-k case">판례</span><b>관련 판례</b><p>법제처 API 연동 후 표시됩니다</p></div>
         </section>
 
         <section className="c-col c-midcol">

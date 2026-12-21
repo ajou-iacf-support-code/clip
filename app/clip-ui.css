@@ -38,7 +38,6 @@ a.c-card{display:block}a.c-card:hover{border-color:var(--line2)}
 .c-k{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-right:4px}
 .c-k.rule{background:var(--c-gbg);color:var(--c-gfg)}.c-k.law{background:var(--c-tag);color:var(--ac)}
 .c-k.tip{background:color-mix(in srgb,var(--pink) 13%,transparent);color:var(--pink2)}
-.c-k.case{background:color-mix(in srgb,var(--c-orange) 16%,transparent);color:color-mix(in srgb,var(--c-orange) 80%,var(--ink))}
 .c-cn{position:absolute;top:11px;right:12px;width:21px;height:21px;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--c-on)}
 .c-cn.l{background:var(--c-wl)}.c-cn.r{background:var(--c-wr)}
 .c-card[data-key^="tip"]{--hc:var(--c-wr)}.c-card[data-key]:not([data-key^="tip"]){--hc:var(--c-wl)}

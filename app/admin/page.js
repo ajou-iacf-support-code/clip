@@ -2,6 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import TopBar from '@/components/TopBar';
 import AddUserForm from '@/components/AddUserForm';
 import RemoveUser from '@/components/RemoveUser';
+import AdminTabs from '@/components/AdminTabs';
 import { PeopleIcon } from '@/components/Icons';
 import { currentUser } from '@/auth';
 import { isAdmin, adminEmails, listUsers } from '@/lib/usersdb';
@@ -22,6 +23,7 @@ export default async function AdminPage() {
     <>
       <TopBar on="admin" />
       <section className="c-wrap tips">
+        <AdminTabs on="users" />
         <h2 className="c-h2"><span className="ic"><PeopleIcon /></span>사용자 관리</h2>
         <p className="lead">여기에 등록한 아주대 계정만 CLIP에 로그인할 수 있어요. 목록에서 지우면 바로 로그인이 풀립니다.</p>
 

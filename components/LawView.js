@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Highlight from '@/components/Highlight';
 import { addRecentArt, addCopy } from '@/lib/clipstore';
+import { fmtSize } from '@/lib/tipfiles';
 
 const norm = (s) => s.replace(/\s+/g, '').toLowerCase();
 function paraClass(t) {
@@ -37,7 +38,7 @@ export default function LawView({ law, slug, q }) {
   };
 
   const copy = (a) => {
-    const txt = `${law.name} ${a.no}(${a.title})\n${a.text.join('\n')}`;
+    const txt = `${law.name} ${a.no}${a.title ? `(${a.title})` : ''}\n${a.text.join('\n')}`;
     addCopy(txt, 'art', `${law.short} ${a.no}`);
     navigator.clipboard?.writeText(txt).then(() => { setCopied(a.slug); setTimeout(() => setCopied(''), 1500); });
   };
@@ -57,9 +58,10 @@ export default function LawView({ law, slug, q }) {
         <h2>{law.name}</h2>
         <div className="meta">
           <span>약칭 <b>{law.short}</b></span><span>시행 <b>{law.enforced}</b></span>
-          <span><b>{law.number}</b></span><span>소관 <b>{law.dept}</b></span>
+          {law.number && <span><b>{law.number}</b></span>}{law.revision && !String(law.number || '').includes(law.revision) && <span><b>{law.revision}</b></span>}{law.dept && <span>소관 <b>{law.dept}</b></span>}
+          {law.file && <a className="c-lfile" href={`/api/lawfile?id=${law.id}`}>원본 받기 · {law.file.n.split('.').pop().toUpperCase()} {fmtSize(law.file.s)}</a>}
         </div>
-        <div className="warn">이 원문은 시행 {law.enforced} 기준입니다. 업무에 쓰기 전에 {law.kind === '교내규정' ? '아주대학교 규정집(rules.ajou.ac.kr)' : '국가법령정보센터(law.go.kr)'}에서 최신 개정 여부를 확인하세요.</div>
+        <div className="warn">이 원문은 시행 {law.enforced} 기준입니다. 업무에 쓰기 전에 {law.category === '학교' ? '아주대학교 규정집(rules.ajou.ac.kr)' : '국가법령정보센터(law.go.kr)'}에서 최신 개정 여부를 확인하세요.</div>
       </div>
       {(prev || next) && (
         <div className="artnav" style={{ marginBottom: 14 }}>

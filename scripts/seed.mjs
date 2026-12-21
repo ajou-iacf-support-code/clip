@@ -34,6 +34,10 @@ try {
   for (const file of files) {
     const law = JSON.parse(await readFile(path.join(lawDir, file), 'utf8'));
 
+    // 관리자 화면에서 올린 규정은 덮어쓰지 않습니다
+    const exist = await client.query('select source_file from laws where id = $1', [law.id]);
+    if (exist.rows[0]?.source_file?.startsWith('upload:')) { console.log(`${law.id}: 올려서 만든 규정이라 건너뜀`); continue; }
+
     await client.query(
       `insert into laws (id, name, short, kind, enforced, number, dept, source_file, updated_at)
        values ($1, $2, $3, $4, $5, $6, $7, $8, now())

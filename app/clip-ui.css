@@ -410,3 +410,52 @@ a.c-card{display:block}a.c-card:hover{border-color:var(--line2)}
 .c-ffoot{margin:14px 0 0;font-size:11.5px;font-weight:800;color:var(--note)}
 .c-hc .c-flist{margin-bottom:2px}
 @media (max-width:640px){.c-frow{gap:10px;padding:8px 10px}.c-fi{width:30px;height:30px;font-size:9px}.c-frow .nm{font-size:13.5px}}
+
+/* ── 관리자: 규정 올리기 ── */
+.c-atabs{display:flex;gap:8px;margin:0 0 18px}
+.c-atabs a{padding:7px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--sub);font-size:14px;font-weight:700}
+.c-atabs a.on{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.c-lsteps{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.c-lsteps i{font-style:normal;padding:5px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-size:13px;font-weight:700;color:var(--muted)}
+.c-lsteps i.on{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.c-lbox{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:20px 22px;margin-bottom:14px}
+.c-llab{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--sub)}
+.c-lseg{display:inline-flex;border:1.5px solid var(--line2);border-radius:12px;overflow:hidden}
+.c-lseg button{padding:9px 24px;font-size:15px;font-weight:700;color:var(--sub);background:transparent;border:0}
+.c-lseg button.on{background:var(--indigo);color:#fff}
+.c-lchips{display:flex;flex-wrap:wrap;gap:8px}
+.c-lchips button{padding:8px 16px;border-radius:999px;border:1.5px solid var(--line2);font-size:14.5px;font-weight:700;background:var(--surface2);color:var(--sub)}
+.c-lchips button.on{background:var(--soft);border-color:var(--indigo);color:var(--ink)}
+.c-ldrop{border:2px dashed var(--line2);border-radius:16px;padding:34px 20px;text-align:center;background:var(--surface2);color:var(--sub);cursor:pointer}
+.c-ldrop.over{border-color:var(--indigo);background:var(--soft)}
+.c-ldrop b{display:block;font-size:17px;color:var(--ink);margin-bottom:6px;word-break:break-all}
+.c-ldrop small{color:var(--muted);font-size:13px}
+.c-lbar{display:flex;gap:10px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap}
+.c-lbtn{display:inline-block;background:var(--indigo);color:#fff;border:1.5px solid var(--indigo);border-radius:12px;padding:11px 24px;font-weight:700;font-size:15px;white-space:nowrap}
+.c-lbtn.g{background:var(--surface);color:var(--sub);border-color:var(--line2)}
+.c-lbtn:disabled{opacity:.6;cursor:default}
+.c-lstat{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.c-lstat span{background:var(--soft);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;color:var(--ink)}
+.c-lgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
+.c-lgrid label{display:flex;flex-direction:column;gap:5px}
+.c-lt{display:flex;align-items:center;gap:6px;height:18px;font-size:12.5px;font-weight:700;color:var(--sub)}
+.c-lt em{font-style:normal;font-size:11px;color:#2E7D5B}
+.c-lgrid input{height:40px;box-sizing:border-box;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font-size:14.5px;font-weight:400;min-width:0}
+.c-lgrid input.empty{border-color:var(--pink2)}
+.c-lgrid input::placeholder{color:var(--pink2);opacity:.8}
+.c-lwarn{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:var(--warnbg,#FFF7ED);color:var(--warnfg,#9A3412);font-size:13.5px}
+.c-lnote{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+.c-lch{margin:10px 0 2px;padding-bottom:3px;border-bottom:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--note)}
+.c-la{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}
+.c-la:last-of-type{border-bottom:0}
+.c-la b{color:var(--indigo);margin-right:6px}
+.c-la p{margin:4px 0 0;color:var(--text2);font-size:13.5px;line-height:1.55}
+.c-ldone b{font-size:18px;color:var(--ink)}
+.c-ldone p{margin:6px 0 14px;color:var(--sub);font-size:14.5px}
+.c-lrow .c-udate{overflow-wrap:anywhere}
+.lawgrp{margin:0 0 26px}
+.lawgrp-h{margin:0 0 12px;font-size:18px;color:var(--ink)}
+.lawgrp-h small{font-size:13px;font-weight:400;color:var(--muted);margin-left:6px}
+.meta .c-lfile{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--indigo);border:1.5px solid var(--line2);border-radius:999px;padding:3px 12px;background:var(--surface)}
+@media (max-width:700px){.c-lgrid{grid-template-columns:1fr 1fr}.c-lbox{padding:16px}}
+@media (max-width:460px){.c-lgrid{grid-template-columns:1fr}}

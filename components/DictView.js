@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
 const CONS = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
@@ -8,11 +8,20 @@ const KEY = 'clip-recent-terms';
 const norm = (s) => String(s ?? '').replace(/\s+/g, '').toLowerCase();
 
 // 용어 카드: 정의(원문) 2곳까지 + 제목에 이 단어가 들어간 조문 칩
-function TermCard({ t, rank, onOpen }) {
+function TermCard({ t: head, data, rank, onOpen }) {
   const [allDefs, setAllDefs] = useState(false);
   const [allArts, setAllArts] = useState(false);
+  const t = { ...head, defs: data?.defs || [], arts: data?.arts || [] };
   const defs = allDefs ? t.defs : t.defs.slice(0, 2);
   const arts = allArts ? t.arts : t.arts.slice(0, 6);
+  if (!data) {
+    return (
+      <div className="c-card c-tcard">
+        <div className="c-term">{t.term}<span className="c-tb"><em className={t.type === 'def' ? 'def' : 'tit'}>{t.type === 'def' ? `정의 ${t.nd}곳` : '조문 제목'}</em></span></div>
+        <div className="c-tskel" /><div className="c-tskel s" />
+      </div>
+    );
+  }
   return (
     <div className="c-card c-tcard">
       <div className="c-term">{t.term}
@@ -33,6 +42,7 @@ function TermCard({ t, rank, onOpen }) {
         <div className="c-tchips">
           {arts.map((a) => <Link key={a.href} href={a.href} onClick={onOpen} className={a.group} title={`${a.short} ${a.no} ${a.title}`}>{a.short} {a.no} <small>{a.title}</small></Link>)}
           {t.arts.length > 6 && <button type="button" onClick={() => setAllArts(!allArts)}>{allArts ? '접기' : `+${t.arts.length - 6}`}</button>}
+          {allArts && t.na > t.arts.length && <span className="c-tnote">외 {t.na - t.arts.length}개 조문</span>}
         </div>
       </>}
     </div>
@@ -46,6 +56,8 @@ export default function DictView({ terms, hot, initialQ }) {
   const [recent, setRecent] = useState([]);
   const [shown, setShown] = useState(60);
   useEffect(() => { setShown(60); }, [sel]);
+  const [cards, setCards] = useState({});   // 단어 → 정의·조문 (가져온 것만)
+  const asked = useRef(new Set());
   useEffect(() => { try { setRecent(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { /* 저장소를 못 쓰는 환경 */ } }, []);
   const remember = (term) => {
     const next = [term, ...recent.filter((x) => x !== term)].slice(0, 12);
@@ -69,6 +81,19 @@ export default function DictView({ terms, hot, initialQ }) {
     const name = { EN: '영어로 시작하는 용어', NUM: '숫자로 시작하는 용어' }[sel.cho] || `${sel.cho}으로 시작하는 용어`;
     head = { big: sel.cho === 'EN' ? 'A' : sel.cho === 'NUM' ? '1' : sel.cho, text: name };
   }
+
+  // 화면에 보이는 카드의 내용만 가져옵니다
+  const want = list.slice(0, shown).map((t) => t.term).filter((w) => !asked.current.has(w));
+  const wantKey = want.join('\n');
+  useEffect(() => {
+    if (!want.length) return;
+    want.forEach((w) => asked.current.add(w));
+    for (let i = 0; i < want.length; i += 80) {
+      fetch('/api/dict', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ terms: want.slice(i, i + 80) }) })
+        .then((r) => r.json()).then((j) => setCards((c) => ({ ...c, ...j.cards })))
+        .catch(() => want.slice(i, i + 80).forEach((w) => asked.current.delete(w)));
+    }
+  }, [wantKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>
@@ -95,7 +120,7 @@ export default function DictView({ terms, hot, initialQ }) {
       <div className="c-dres">
         <h2><span className="c-big">{head.big}</span>{head.text} <small>{list.length}개</small></h2>
         <div className="c-cards">
-          {list.slice(0, shown).map((t) => <TermCard key={t.term} t={t} rank={rank[t.term]} onOpen={() => remember(t.term)} />)}
+          {list.slice(0, shown).map((t) => <TermCard key={t.term} t={t} data={cards[t.term]} rank={rank[t.term]} onOpen={() => remember(t.term)} />)}
         </div>
         {list.length > shown && <button type="button" className="c-dmore" onClick={() => setShown(shown + 60)}>용어 더 보기 ({list.length - shown}개 남음)</button>}
         {!list.length && <p className="c-none">해당하는 용어가 아직 없습니다.</p>}

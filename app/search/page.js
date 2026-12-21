@@ -13,7 +13,7 @@ import { searchTips } from '@/lib/tipsdb';
 import { currentUser } from '@/auth';
 import { findTips } from '@/content/tips';
 import { matchRoute } from '@/content/routes';
-import { getDict } from '@/lib/dict';
+import { relatedTerms } from '@/lib/dict';
 
 export const metadata = { title: '통합 검색' };
 
@@ -64,8 +64,7 @@ export default async function SearchPage({ searchParams }) {
 
   const route = matchRoute(query);
   const t = norm(query);
-  const terms = await getDict();
-  const relTerms = terms.filter((x) => norm(x.term).includes(t) || t.includes(norm(x.term))).sort((a, b) => (b.type === 'def') - (a.type === 'def')).map((x) => x.term);
+  const relTerms = await relatedTerms(query);
 
   // '찾아본 업무'에 남길 내용: 검색어 · 요약 · 관련 조문 · 관련 업무팁
   const lawItems = items.filter((i) => i.group !== 'tip');

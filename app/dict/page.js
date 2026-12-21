@@ -1,7 +1,7 @@
 import TopBar from '@/components/TopBar';
 import DictView from '@/components/DictView';
-import { seedHot, initialOf } from '@/content/terms';
-import { getDict } from '@/lib/dict';
+import { seedHot } from '@/content/terms';
+import { getDictIndex } from '@/lib/dict';
 import { topTerms } from '@/lib/searchlog';
 
 export const metadata = { title: 'open DICT. 용어 사전' };
@@ -9,17 +9,9 @@ export const dynamic = 'force-dynamic';
 
 export default async function DictPage({ searchParams }) {
   const { q = '' } = await searchParams;
-  const dict = await getDict();
-  const pick = (r) => ({ short: r.short, no: r.no, title: r.title, href: r.href, group: r.group });
-  const list = dict.map((t) => ({
-    term: t.term,
-    ini: initialOf(t.term),
-    type: t.type,
-    defs: t.defs.map((d) => ({ ...pick(d), text: d.text.length > 600 ? d.text.slice(0, 600) + '…' : d.text })),
-    arts: t.arts.slice(0, 40).map(pick)
-  }));
-  const logged = await topTerms(9);
-  const hot = logged.length >= 3 ? logged : seedHot.filter((w) => dict.some((t) => t.term === w)).map((term) => ({ term, n: 0 }));
+  // 단어 목록만 보냅니다 (카드 내용은 화면에 보이는 것만 따로 가져옴)
+  const [list, logged] = await Promise.all([getDictIndex(), topTerms(9)]);
+  const hot = logged.length >= 3 ? logged : seedHot.filter((w) => list.some((t) => t.term === w)).map((term) => ({ term, n: 0 }));
 
   return (
     <>

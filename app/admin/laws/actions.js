@@ -60,7 +60,7 @@ export async function saveLawAction({ pathname, filename, size, kind, meta }) {
   try {
     const r = await parseLawFile(await readBlob(pathname), filename);
     const res = await saveLaw({ meta: m, kind, articles: r.articles, file: { p: pathname, n: clean(filename, 150), s: Number(size) || 0 } });
-    clearDict();
+    await clearDict();
     revalidatePath('/', 'layout'); // 법령 원문·검색에 바로 반영
     return { ok: true, id: res.id, replaced: res.replaced, count: r.articleCount };
   } catch (e) {
@@ -78,6 +78,6 @@ export async function discardLawUploadAction(pathname) {
 export async function deleteLawAction(formData) {
   if (!(await admin())) return;
   await removeUploaded(String(formData.get('id') || ''));
-  clearDict();
+  await clearDict();
   revalidatePath('/', 'layout');
 }

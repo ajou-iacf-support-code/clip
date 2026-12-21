@@ -42,9 +42,12 @@ export default function ResultView({ q, laws, tips, sentences, narrow }) {
   const hide = () => { setLine(null); if (!mobile()) setHl(null); };
 
   // 휴대폰: 번호를 누르면 해당 쪽으로 넘어가 카드를 강조합니다
+  // 번호·알파벳을 누르면: 연결된 화면이 있으면 그 화면으로, 없으면(휴대폰) 옆 칸으로
+  const [going, setGoing] = useState('');
   const tap = (key) => {
     const it = byKey[key];
-    if (!mobile()) { if (it.href) { markBack(q); router.push(it.href); } return; }
+    if (it.href) { markBack(q); setGoing(key); router.push(it.href); return; }
+    if (!mobile()) return;
     go(it.group === 'tip' ? 2 : 0);
     setHl(key);
     setTimeout(() => wrap.current?.querySelector(`[data-key="${CSS.escape(key)}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 380);
@@ -55,7 +58,7 @@ export default function ResultView({ q, laws, tips, sentences, narrow }) {
     const it = byKey[k];
     if (!it) return null;
     return (
-      <button key={k} type="button" className={`c-ref ${it.group === 'tip' ? 'r' : 'l'}`} aria-label={`근거 ${it.label}`}
+      <button key={k} type="button" className={`c-ref ${it.group === 'tip' ? 'r' : 'l'}${going === k ? ' going' : ''}`} aria-label={`근거 ${it.label}`}
               onMouseEnter={(e) => show(k, e.currentTarget)} onMouseLeave={hide} onFocus={(e) => show(k, e.currentTarget)} onBlur={hide}
               onClick={() => tap(k)}>{it.badge}</button>
     );
@@ -92,7 +95,7 @@ export default function ResultView({ q, laws, tips, sentences, narrow }) {
           <div className="c-mid" ref={mid}>
             <div className="c-mhd">검색어 <em>{q}</em></div>
             <h2>&ldquo;{q}&rdquo; 관련 요약</h2>
-            <p className="c-hint">번호·알파벳에 마우스를 올리면 근거를 가리키고, 누르면 그 화면으로 갑니다</p>
+            <p className="c-hint">번호·알파벳을 누르면 근거 화면으로 갑니다 (PC는 마우스를 올리면 근거를 가리킵니다)</p>
             {sentences.map((s, i) => (
               <p key={i} className="c-sent">{s.text}{s.refs.map((k) => badge(k))}</p>
             ))}
@@ -114,6 +117,9 @@ export default function ResultView({ q, laws, tips, sentences, narrow }) {
         </section>
       </div>
 
+      {page !== 1 && (
+        <button type="button" className="c-tosum" onClick={() => { go(1); setTimeout(() => mid.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 350); }}>← 요약으로</button>
+      )}
       {page === 1 && <>
         <button className="c-edge l" onClick={() => go(0)}>규정 {laws.length}</button>
         <button className="c-edge r" onClick={() => go(2)}>업무팁 {tips.length}</button>

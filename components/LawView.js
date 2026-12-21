@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import BackBar from '@/components/BackBar';
 import Highlight from '@/components/Highlight';
 import { addRecentArt, addCopy } from '@/lib/clipstore';
 import { fmtSize } from '@/lib/tipfiles';
@@ -64,9 +65,10 @@ export default function LawView({ law, slug, q }) {
         <div className="warn">이 원문은 시행 {law.enforced} 기준입니다. 업무에 쓰기 전에 {law.category === '학교' ? '아주대학교 규정집(rules.ajou.ac.kr)' : '국가법령정보센터(law.go.kr)'}에서 최신 개정 여부를 확인하세요.</div>
       </div>
       {(prev || next) && (
-        <div className="artnav" style={{ marginBottom: 14 }}>
-          {prev ? <Link href={`/laws/${law.id}/${prev.slug}`}>← {prev.no} {prev.title}</Link> : <span />}
-          {next ? <Link href={`/laws/${law.id}/${next.slug}`}>{next.no} {next.title} →</Link> : <span />}
+        <div className="artnav c-artnav" style={{ marginBottom: 14 }}>
+          {prev ? <Link className="c-an-p" href={`/laws/${law.id}/${prev.slug}`}>← {prev.no}<span className="c-an-t"> {prev.title}</span></Link> : <span className="c-an-p" />}
+          <BackBar inline />
+          {next ? <Link className="c-an-n" href={`/laws/${law.id}/${next.slug}`}>{next.no}<span className="c-an-t"> {next.title}</span> →</Link> : <span className="c-an-n" />}
         </div>
       )}
       <div className="lawbody">

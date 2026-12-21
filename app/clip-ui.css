@@ -514,3 +514,16 @@ html:has(.c-backbar) [id^="a-"]{scroll-margin-top:64px}
 @media (min-width:900px){.c-tosum{display:none}}
 .c-ref.going{animation:cgo .7s ease-in-out infinite}
 @keyframes cgo{50%{transform:scale(1.25);opacity:.6}}
+/* 조문 화면: 앞 조문 | 요약으로 돌아가기 | 뒤 조문 */
+.c-artnav{align-items:center}
+.c-artnav .c-an-p,.c-artnav .c-an-n{flex:0 1 auto;max-width:32%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-artnav .c-an-n{margin-left:auto}
+.c-backbar.inline{flex:1 1 0;min-width:0;margin:0;height:40px;box-shadow:none}
+@media (max-width:640px){
+  .c-artnav{flex-wrap:wrap}
+  .c-artnav .c-backbar.inline{order:-1;flex:1 0 100%}
+  .c-artnav .c-an-p,.c-artnav .c-an-n{max-width:none;flex:1 1 0}
+  .c-artnav .c-an-n{text-align:right}
+  .c-artnav .c-an-t,.c-backbar.inline .c-bk-more{display:none}
+}
+.c-artnav .c-backbar a{background:none;border:0;padding:0;border-radius:0;color:#fff;font-size:14px;font-weight:700}.c-artnav .c-backbar a:hover{color:#fff;text-decoration:underline}

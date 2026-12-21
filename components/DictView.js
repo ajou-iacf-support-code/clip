@@ -7,11 +7,45 @@ const EXTRA = [['EN', '영어로 시작'], ['NUM', '숫자로 시작'], ['RECENT
 const KEY = 'clip-recent-terms';
 const norm = (s) => String(s ?? '').replace(/\s+/g, '').toLowerCase();
 
+// 용어 카드: 정의(원문) 2곳까지 + 제목에 이 단어가 들어간 조문 칩
+function TermCard({ t, rank, onOpen }) {
+  const [allDefs, setAllDefs] = useState(false);
+  const [allArts, setAllArts] = useState(false);
+  const defs = allDefs ? t.defs : t.defs.slice(0, 2);
+  const arts = allArts ? t.arts : t.arts.slice(0, 6);
+  return (
+    <div className="c-card c-tcard">
+      <div className="c-term">{t.term}
+        <span className="c-tb">
+          {rank && <small>검색 {rank}위</small>}
+          <em className={t.type === 'def' ? 'def' : 'tit'}>{t.type === 'def' ? `정의 ${t.defs.length}곳` : '조문 제목'}</em>
+        </span>
+      </div>
+      {defs.map((d, i) => (
+        <div key={i} className={`c-def ${d.group}`}>
+          <Link href={d.href} onClick={onOpen}>{d.short} {d.no}</Link>
+          {d.text.split('\n').map((x, j) => <p key={j}>{x}</p>)}
+        </div>
+      ))}
+      {t.defs.length > 2 && <button type="button" className="c-tmore" onClick={() => setAllDefs(!allDefs)}>{allDefs ? '접기' : `+ ${t.defs.length - 2}곳 더 보기 (${t.defs.slice(2).map((d) => d.short).join(', ')})`}</button>}
+      {t.arts.length > 0 && <>
+        <div className="c-tl">{t.type === 'def' ? '이 단어가 제목에 들어간 조문' : '제목에 이 단어가 들어간 조문'}</div>
+        <div className="c-tchips">
+          {arts.map((a) => <Link key={a.href} href={a.href} onClick={onOpen} className={a.group} title={`${a.short} ${a.no} ${a.title}`}>{a.short} {a.no} <small>{a.title}</small></Link>)}
+          {t.arts.length > 6 && <button type="button" onClick={() => setAllArts(!allArts)}>{allArts ? '접기' : `+${t.arts.length - 6}`}</button>}
+        </div>
+      </>}
+    </div>
+  );
+}
+
 // open DICT.: 초성 상자 + 자주 찾는 단어 + 용어 카드
 export default function DictView({ terms, hot, initialQ }) {
   const [sel, setSel] = useState(initialQ ? { word: initialQ } : { cho: 'ALL' });
   const [text, setText] = useState(initialQ || '');
   const [recent, setRecent] = useState([]);
+  const [shown, setShown] = useState(60);
+  useEffect(() => { setShown(60); }, [sel]);
   useEffect(() => { try { setRecent(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { /* 저장소를 못 쓰는 환경 */ } }, []);
   const remember = (term) => {
     const next = [term, ...recent.filter((x) => x !== term)].slice(0, 12);
@@ -24,6 +58,9 @@ export default function DictView({ terms, hot, initialQ }) {
   if (sel.word) {
     const w = norm(sel.word);
     list = terms.filter((t) => norm(t.term).includes(w) || w.includes(norm(t.term)));
+    // 똑같은 단어 → 그 단어로 시작 → 정의 있는 것 순으로
+    const score = (t) => (norm(t.term) === w ? 0 : norm(t.term).startsWith(w) ? 1 : 2) * 2 + (t.type === 'def' ? 0 : 1);
+    list = [...list].sort((a, b) => score(a) - score(b));
     head = { big: '🔎', text: `“${sel.word}” 관련 용어` };
   } else if (sel.cho === 'ALL') { list = terms; head = { big: '전', text: '전체 용어' }; }
   else if (sel.cho === 'RECENT') { list = recent.map((r) => terms.find((t) => t.term === r)).filter(Boolean); head = { big: '최', text: '최근 본 용어' }; }
@@ -58,19 +95,12 @@ export default function DictView({ terms, hot, initialQ }) {
       <div className="c-dres">
         <h2><span className="c-big">{head.big}</span>{head.text} <small>{list.length}개</small></h2>
         <div className="c-cards">
-          {list.map((t) => (
-            <div key={t.term} className="c-card">
-              <div className="c-term">{t.term}{rank[t.term] && <small>검색 {rank[t.term]}위</small>}</div>
-              {[...new Set(t.refs.map((r) => r.kind))].map((k) => <span key={k} className={`c-k ${k === '법령' ? 'law' : 'rule'}`}>{k}</span>)}
-              {t.refs.map((r) => (
-                <Link key={r.href} href={r.href} className="c-ln" onClick={() => remember(t.term)}>{r.title}<small>{r.sub}</small></Link>
-              ))}
-            </div>
-          ))}
+          {list.slice(0, shown).map((t) => <TermCard key={t.term} t={t} rank={rank[t.term]} onOpen={() => remember(t.term)} />)}
         </div>
+        {list.length > shown && <button type="button" className="c-dmore" onClick={() => setShown(shown + 60)}>용어 더 보기 ({list.length - shown}개 남음)</button>}
         {!list.length && <p className="c-none">해당하는 용어가 아직 없습니다.</p>}
       </div>
-      <p className="c-note">※ 용어 목록은 예시입니다. 자주 찾는 단어는 통합 검색에 입력된 검색어(사용자 정보 없이 검색어만)로 순위를 정합니다. 정확한 기준은 원문을 확인하세요.</p>
+      <p className="c-note">※ 용어는 올라온 법령·규정의 정의 조문과 조문 제목에서 자동으로 모은 것입니다. 정의는 원문 그대로입니다. 자주 찾는 단어는 통합 검색에 입력된 검색어(사용자 정보 없이 검색어만)로 순위를 정합니다. 정확한 기준은 원문을 확인하세요.</p>
     </>
   );
 }

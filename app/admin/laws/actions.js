@@ -1,6 +1,7 @@
 'use server';
 // 규정 올리기 (관리자만)
 import { revalidatePath } from 'next/cache';
+import { clearDict } from '@/lib/dict';
 import { currentUser } from '@/auth';
 import { isAdmin } from '@/lib/usersdb';
 import { ownerKey, getBlob, delBlobs } from '@/lib/blobstore';
@@ -59,6 +60,7 @@ export async function saveLawAction({ pathname, filename, size, kind, meta }) {
   try {
     const r = await parseLawFile(await readBlob(pathname), filename);
     const res = await saveLaw({ meta: m, kind, articles: r.articles, file: { p: pathname, n: clean(filename, 150), s: Number(size) || 0 } });
+    clearDict();
     revalidatePath('/', 'layout'); // 법령 원문·검색에 바로 반영
     return { ok: true, id: res.id, replaced: res.replaced, count: r.articleCount };
   } catch (e) {
@@ -76,5 +78,6 @@ export async function discardLawUploadAction(pathname) {
 export async function deleteLawAction(formData) {
   if (!(await admin())) return;
   await removeUploaded(String(formData.get('id') || ''));
+  clearDict();
   revalidatePath('/', 'layout');
 }

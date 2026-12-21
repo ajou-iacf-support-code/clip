@@ -124,7 +124,7 @@ a.c-card{display:block}a.c-card:hover{border-color:var(--line2)}
 .c-dres h2{font-size:20px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
 .c-dres h2 small{font-size:13px;color:var(--sub);font-weight:400}
 .c-big{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;padding:0 6px;border-radius:10px;background:var(--c-green);color:var(--c-on);font-size:18px}
-.c-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.c-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .c-cards .c-card{margin:0}
 .c-term{font-size:16px;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline;color:var(--ink)}
 .c-term small{font-size:11px;color:var(--sub);font-weight:400}
@@ -181,10 +181,10 @@ a.c-card{display:block}a.c-card:hover{border-color:var(--line2)}
   .c-box{padding:10px 12px}.c-box>b{font-size:14px}.c-chk{font-size:12.5px}
   .c-board{padding:10px}.c-g7,.c-g4{gap:5px}.c-kc{height:40px;font-size:15px;border-radius:9px}.c-kc.s{height:34px;font-size:11px}
   .c-hchip.s1{font-size:14px}.c-hchip.s2{font-size:12.5px}.c-hchip.s3{font-size:11.5px}.c-hchip{padding:3px 10px}
-  .c-cards{grid-template-columns:1fr}
+  .c-cards{grid-template-columns:minmax(0,1fr)}
   .c-dres h2{font-size:17px}
 }
-@media (min-width:900px) and (max-width:1100px){.c-pager{gap:48px}.c-cards{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:900px) and (max-width:1100px){.c-pager{gap:48px}.c-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* 찾아본 업무 */
 .c-h2{display:flex;align-items:center;gap:12px;font-size:30px}
@@ -527,3 +527,23 @@ html:has(.c-backbar) [id^="a-"]{scroll-margin-top:64px}
   .c-artnav .c-an-t,.c-backbar.inline .c-bk-more{display:none}
 }
 .c-artnav .c-backbar a{background:none;border:0;padding:0;border-radius:0;color:#fff;font-size:14px;font-weight:700}.c-artnav .c-backbar a:hover{color:#fff;text-decoration:underline}
+/* 용어 사전 카드 (자동) */
+.c-tcard .c-term{align-items:center;gap:8px}
+.c-tb{display:inline-flex;align-items:center;gap:6px;flex:none}
+.c-tb em{font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+.c-tb em.def{background:rgba(29,158,117,.15);color:#1d9e75}
+.c-tb em.tit{background:var(--refbg);color:var(--ac)}
+.c-def{border-left:3px solid var(--indigo);padding:2px 0 2px 10px;margin:10px 0 0}
+.c-def.rule{border-left-color:#1d9e75}
+.c-def a{font-size:12.5px;font-weight:700;color:var(--ac)}
+.c-def a:hover{text-decoration:underline}
+.c-def p{margin:3px 0 0;font-size:13px;line-height:1.6;color:var(--text2)}
+.c-tmore{margin-top:6px;border:0;background:none;padding:0;font-size:12px;color:var(--sub);text-align:left}
+.c-tl{margin:12px 0 6px;font-size:12px;color:var(--sub)}
+.c-tchips{display:flex;flex-wrap:wrap;gap:6px}
+.c-tchips a,.c-tchips button{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--ac);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c-tchips a.rule{color:#0f6e56}
+.c-tchips a small{color:var(--sub);font-size:11px}
+.c-tchips a:hover{border-color:var(--ac)}
+.c-dmore{display:block;margin:16px auto 0;padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ac);font-weight:700}
+.dict .c-cards{align-items:start}

@@ -52,14 +52,15 @@ try {
     // 조문은 법령 단위로 통째로 다시 넣습니다 (단순하고 안전한 방식)
     await client.query('delete from articles where law_id = $1', [law.id]);
 
-    let order = 0;
-    for (const a of law.articles) {
-      order += 1;
+    // 조문을 한 번에 넣습니다 (조문이 많아도 빠르게)
+    const arts = law.articles;
+    if (arts.length) {
       await client.query(
         `insert into articles (law_id, slug, no, title, chapter, body, note, sort_order)
-         values ($1, $2, $3, $4, $5, $6, $7, $8)`,
-        [law.id, a.slug ?? makeSlug(a.no), a.no, a.title ?? null, a.chapter ?? null,
-         (a.text ?? []).join('\n'), a.note ?? null, order]
+         select $1, * from unnest($2::text[], $3::text[], $4::text[], $5::text[], $6::text[], $7::text[], $8::int[])`,
+        [law.id, arts.map((a) => a.slug ?? makeSlug(a.no)), arts.map((a) => a.no), arts.map((a) => a.title ?? null),
+         arts.map((a) => a.chapter ?? null), arts.map((a) => (a.text ?? []).join('\n')), arts.map((a) => a.note ?? null),
+         arts.map((_, i) => i + 1)]
       );
     }
     console.log(`${law.id} (${law.short}): 조문 ${law.articles.length}개 저장`);

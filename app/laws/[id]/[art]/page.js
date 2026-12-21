@@ -2,12 +2,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import TopBar from '@/components/TopBar';
 import LawView from '@/components/LawView';
-import { getLaw, getArticleParams } from '@/lib/laws';
+import { getLaw } from '@/lib/laws';
 
 // 조문마다 고유 주소: /laws/info/9  (제9조), /laws/info/11-2 (제11조의2)
-export async function generateStaticParams() {
-  return getArticleParams();
-}
+// 조문이 수천 개라 배포 때 미리 만들지 않고, 열 때마다 DB에서 읽어 보여 줍니다.
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }) {
   const { id, art } = await params;

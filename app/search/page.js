@@ -1,3 +1,4 @@
+import { after } from 'next/server';
 import TopBar from '@/components/TopBar';
 import SearchInput from '@/components/SearchInput';
 import ResultView from '@/components/ResultView';
@@ -39,8 +40,14 @@ export default async function SearchPage({ searchParams }) {
     );
   }
 
-  await logSearch(query);
-  let hits = await searchLaws(query, 5);
+  // 서로 기다릴 필요 없는 일은 한꺼번에 (검색 기록은 화면을 보낸 뒤에 남김)
+  after(() => logSearch(query).catch(() => {}));
+  const [found, user, relTerms] = await Promise.all([
+    searchLaws(query, 5),
+    currentUser().catch(() => null),
+    relatedTerms(query).catch(() => [])
+  ]);
+  let hits = found;
   // 질문 문장처럼 모든 단어가 들어간 조문이 없으면, 핵심 단어로 관련 조문을 찾습니다
   if (!hits.length) {
     hits = (await findArticles(query, 5).catch(() => [])).map((a) => ({
@@ -50,7 +57,6 @@ export default async function SearchPage({ searchParams }) {
   }
   const tipList = findTips(query, 4);
   // my TIP: 공개 팁 + (로그인했다면) 내 팁
-  const user = await currentUser().catch(() => null);
   const userTips = await searchTips(query, user?.email, 4);
   const keys = [...hits.map((h) => `${h.law}/${h.slug}`), ...userTips.map((t) => `utip:${t.id}`), ...tipList.map((t) => `tip:${t.id}`)];
   const { items, byKey } = await buildRefs(keys, userTips);
@@ -64,7 +70,6 @@ export default async function SearchPage({ searchParams }) {
 
   const route = matchRoute(query);
   const t = norm(query);
-  const relTerms = await relatedTerms(query);
 
   // '찾아본 업무'에 남길 내용: 검색어 · 요약 · 관련 조문 · 관련 업무팁
   const lawItems = items.filter((i) => i.group !== 'tip');

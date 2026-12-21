@@ -459,3 +459,37 @@ a.c-card{display:block}a.c-card:hover{border-color:var(--line2)}
 .meta .c-lfile{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--indigo);border:1.5px solid var(--line2);border-radius:999px;padding:3px 12px;background:var(--surface)}
 @media (max-width:700px){.c-lgrid{grid-template-columns:1fr 1fr}.c-lbox{padding:16px}}
 @media (max-width:460px){.c-lgrid{grid-template-columns:1fr}}
+
+/* ── AI 요약 · ask A.I. ── */
+.ai-card{margin:16px 0 0;background:var(--surface);border:1.5px solid var(--indigo);border-radius:20px;padding:20px 22px;box-shadow:0 6px 24px rgba(50,60,140,.08)}
+.ai-card.off,.ai-card.slim{border-color:var(--line);box-shadow:none;padding:16px 22px}
+.ai-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}.ai-hd b{font-size:16px}
+.ai-hd small{margin-left:auto;color:var(--muted);font-size:12.5px}
+.ai-badge{font-size:12px;font-weight:700;background:var(--soft);color:var(--indigo);border-radius:999px;padding:3px 10px}
+.ai-ans p{margin:0 0 9px;line-height:1.75;font-size:15.5px;color:var(--text2)}.ai-ans p b{color:var(--ink)}
+.ai-cite{display:inline-block;font-size:12.5px;font-weight:700;color:var(--indigo);background:var(--soft);border-radius:8px;padding:0 7px;margin:0 2px;line-height:1.7;text-decoration:none}
+.ai-cite:hover{background:var(--indigo);color:#fff}
+.ai-src{border-top:1px dashed var(--line2);margin-top:12px;padding-top:12px}.ai-l{font-size:12.5px;font-weight:700;color:var(--sub);margin-bottom:8px}
+.ai-chips{display:flex;flex-wrap:wrap;gap:8px}.ai-chips a{border:1.5px solid var(--line2);background:var(--surface2);border-radius:10px;padding:6px 12px;font-size:13.5px;color:var(--ink);text-decoration:none}
+.ai-chips a:hover{border-color:var(--indigo)}.ai-chips a em{font-style:normal;color:var(--muted);font-size:12px;margin-left:6px}
+.ai-chips.sm{margin-top:8px}.ai-chips.sm a{padding:3px 9px;font-size:12.5px}
+.ai-warn{margin-top:12px;font-size:12.5px;color:var(--note);background:var(--refbg);border-radius:10px;padding:8px 12px}
+.ai-off{margin:0;font-size:14px;color:var(--sub)}.ai-off a{color:var(--indigo);font-weight:700}
+.ai-go{border:1.5px solid var(--indigo);background:var(--surface);color:var(--indigo);border-radius:12px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer}
+.ai-go:hover{background:var(--indigo);color:#fff}
+.ai-wait{margin:4px 0;color:var(--sub);font-size:14.5px;display:flex;align-items:center;gap:10px}
+.ai-dot{width:10px;height:10px;border-radius:50%;background:var(--indigo);animation:aiPulse 1s ease-in-out infinite}
+@keyframes aiPulse{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+.ai-caret{display:inline-block;width:8px;height:16px;background:var(--indigo);vertical-align:-2px;animation:aiPulse .9s infinite}
+.ai-err{margin:4px 0;color:var(--pink2);font-size:14.5px}
+.ai-box{margin:14px 0 18px;background:var(--surface);border:1.5px solid var(--line);border-radius:20px;padding:18px 22px}
+.ai-q{display:flex;justify-content:flex-end;margin:8px 0}.ai-q>span{background:var(--indigo);color:#fff;border-radius:14px 14px 4px 14px;padding:9px 14px;font-size:14.5px;max-width:75%;line-height:1.6}
+.ai-a{display:flex;margin:6px 0 12px}.ai-bub{background:var(--surface2);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:10px 14px;max-width:85%}
+.ai-bub .ai-ans p{font-size:14.5px;margin-bottom:6px}.ai-bub .ai-ans p:last-child{margin-bottom:0}
+.ai-sug{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}.ai-sug button{font-size:13px;border:1.5px dashed var(--line2);background:none;border-radius:999px;padding:5px 12px;color:var(--sub);cursor:pointer}
+.ai-sug button:hover{border-style:solid;border-color:var(--indigo);color:var(--indigo)}
+.ai-in{display:flex;gap:8px;border:1.5px solid var(--line2);border-radius:14px;padding:5px 5px 5px 14px;align-items:center;background:var(--surface2)}
+.ai-in input{flex:1;border:0;background:none;font-size:15px;outline:none;color:var(--ink);min-width:0}
+.ai-in button{background:var(--indigo);color:#fff;border:0;border-radius:10px;padding:8px 16px;font-weight:700;font-size:14px;cursor:pointer}
+.ai-in button:disabled{opacity:.45;cursor:default}
+@media (max-width:600px){.ai-card,.ai-box{padding:16px}.ai-q>span,.ai-bub{max-width:92%}}

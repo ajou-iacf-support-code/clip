@@ -1,0 +1,171 @@
+'use client';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+
+import { looksLikeQuestion } from '@/lib/aiq';
+
+// 답변 글에서 [3] → 근거 조문 칩, **굵게** → 굵은 글자
+function Rich({ text, sources }) {
+  const byN = Object.fromEntries(sources.map((s) => [s.n, s]));
+  return text.split(/\n{1,}/).filter((p) => p.trim()).map((p, pi) => (
+    <p key={pi}>
+      {p.split(/(\[\d+(?:\s*,\s*\d+)*\]|\*\*[^*]+\*\*)/g).map((part, i) => {
+        const c = part.match(/^\[(\d+(?:\s*,\s*\d+)*)\]$/);
+        if (c) {
+          return c[1].split(/\s*,\s*/).map((n) => {
+            const s = byN[Number(n)];
+            return s
+              ? <Link key={`${i}-${n}`} href={`/laws/${s.law}/${s.slug}`} className="ai-cite" title={s.title}>{s.short} {s.no}</Link>
+              : null;
+          });
+        }
+        if (/^\*\*[^*]+\*\*$/.test(part)) return <b key={i}>{part.slice(2, -2)}</b>;
+        return <Fragment key={i}>{part}</Fragment>;
+      })}
+    </p>
+  ));
+}
+
+const splitFollow = (raw) => {
+  const i = raw.indexOf('<<추가질문>>');
+  if (i < 0) return { text: raw.replace(/<<?추?가?질?문?>?>?$/, ''), follow: [] };
+  return { text: raw.slice(0, i).trim(), follow: raw.slice(i + 8).split('|').map((x) => x.trim()).filter(Boolean).slice(0, 3) };
+};
+
+// 답변 안에서 실제로 인용한 조문 (인용이 없으면 위에서부터 4개)
+const citedOf = (text, sources) => {
+  const ns = new Set([...text.matchAll(/\[(\d+(?:\s*,\s*\d+)*)\]/g)].flatMap((m) => m[1].split(/\s*,\s*/).map(Number)));
+  const list = sources.filter((s) => ns.has(s.n));
+  return list.length ? list : sources.slice(0, 4);
+};
+
+export default function AiAnswer({ q = '', loggedIn, enabled, auto = false, standalone = false }) {
+  const [turns, setTurns] = useState([]);   // { q, raw, sources, status: 'wait'|'stream'|'done'|'error', error }
+  const [left, setLeft] = useState(null);
+  const [input, setInput] = useState('');
+  const busy = turns.some((t) => t.status === 'wait' || t.status === 'stream');
+  const started = useRef(false);
+  const endRef = useRef(null);
+
+  const ask = async (question) => {
+    question = question.trim();
+    if (!question || busy) return;
+    const history = turns.filter((t) => t.status === 'done').map((t) => ({ q: t.q, a: splitFollow(t.raw).text }));
+    const idx = turns.length;
+    const patch = (p) => setTurns((ts) => ts.map((t, i) => (i === idx ? { ...t, ...p } : t)));
+    setTurns((ts) => [...ts, { q: question, raw: '', sources: [], status: 'wait' }]);
+    setInput('');
+    try {
+      const res = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question, history }) });
+      if (!res.ok || !res.body) {
+        const j = await res.json().catch(() => ({}));
+        patch({ status: 'error', error: j.error || 'AI 답변을 받지 못했어요.' });
+        return;
+      }
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let head = null, buf = '', raw = '';
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        const chunk = dec.decode(value, { stream: true });
+        if (!head) {
+          buf += chunk;
+          const i = buf.indexOf('\n');
+          if (i < 0) continue;
+          head = JSON.parse(buf.slice(0, i));
+          setLeft(head.remaining);
+          raw = buf.slice(i + 1);
+          patch({ sources: head.sources || [], raw, status: 'stream' });
+        } else {
+          raw += chunk;
+          patch({ raw });
+        }
+      }
+      patch({ raw, status: 'done' });
+    } catch {
+      patch({ status: 'error', error: '연결이 끊겼어요. 다시 시도해 주세요.' });
+    }
+  };
+
+  useEffect(() => {
+    if (!started.current && auto && q && loggedIn && enabled) { started.current = true; ask(q); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (turns.length > 1) endRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [turns.length]);
+
+  // ── 쓸 수 없는 경우 ──
+  if (!loggedIn || !enabled) {
+    if (!standalone && !looksLikeQuestion(q)) return null;
+    return (
+      <div className="ai-card off">
+        <div className="ai-hd"><b>AI 요약</b><span className="ai-badge">{enabled ? '로그인 필요' : '준비 중'}</span></div>
+        <p className="ai-off">{enabled
+          ? <>로그인하면 올라온 규정을 근거로 AI가 답을 정리해 드려요. <Link href={`/login?next=${encodeURIComponent(standalone ? '/ai' : `/search?q=${encodeURIComponent(q)}`)}`}>로그인 →</Link></>
+          : 'AI 답변은 준비 중이에요. 아래 찾은 조문에서 근거를 확인해 주세요.'}</p>
+      </div>
+    );
+  }
+
+  const first = standalone ? null : turns[0];
+  const rest = standalone ? turns : turns.slice(1);
+  const lastDone = [...turns].reverse().find((t) => t.status === 'done');
+  const follow = lastDone ? splitFollow(lastDone.raw).follow : [];
+
+  const AnswerBody = ({ t }) => {
+    if (t.status === 'wait') return <p className="ai-wait"><span className="ai-dot" />관련 조문을 찾아 답을 쓰는 중…</p>;
+    if (t.status === 'error') return <p className="ai-err">{t.error}</p>;
+    const { text } = splitFollow(t.raw);
+    return <div className="ai-ans"><Rich text={text} sources={t.sources} />{t.status === 'stream' && <span className="ai-caret" />}</div>;
+  };
+
+  return (
+    <>
+      {!standalone && (
+        first ? (
+          <div className="ai-card">
+            <div className="ai-hd"><b>AI 요약</b><span className="ai-badge">올라온 규정 기준</span>
+              {first.status === 'done' && <small>근거 조문 {citedOf(splitFollow(first.raw).text, first.sources).length}개에서 답했어요</small>}</div>
+            <AnswerBody t={first} />
+            {first.status === 'done' && first.sources.length > 0 && (
+              <div className="ai-src"><div className="ai-l">근거 조문 (누르면 원문으로 이동)</div>
+                <div className="ai-chips">{citedOf(splitFollow(first.raw).text, first.sources).map((s) => (
+                  <Link key={s.n} href={`/laws/${s.law}/${s.slug}`}>{s.short} {s.no}{s.title && <em>{s.title}</em>}</Link>))}</div></div>
+            )}
+            <div className="ai-warn">※ AI 답은 틀릴 수 있어요. 근거 조문 원문을 꼭 확인하세요.</div>
+          </div>
+        ) : (
+          <div className="ai-card slim">
+            <div className="ai-hd"><b>AI 요약</b><span className="ai-badge">올라온 규정 기준</span></div>
+            <button type="button" className="ai-go" onClick={() => ask(q)}>이 검색어로 AI 요약 보기</button>
+          </div>
+        )
+      )}
+
+      {(standalone || first) && (
+        <div className="ai-box">
+          <div className="ai-hd"><b>ask A.I.</b><span className="ai-badge">{standalone ? '규정에게 묻기' : '이어서 묻기'}</span>
+            {left != null && <small>오늘 {left}회 남음</small>}</div>
+          {rest.map((t, i) => (
+            <div key={i}>
+              <div className="ai-q"><span>{t.q}</span></div>
+              <div className="ai-a"><div className="ai-bub"><AnswerBody t={t} />
+                {t.status === 'done' && standalone && t.sources.length > 0 && (
+                  <div className="ai-chips sm">{citedOf(splitFollow(t.raw).text, t.sources).map((s) => (
+                    <Link key={s.n} href={`/laws/${s.law}/${s.slug}`}>{s.short} {s.no}</Link>))}</div>
+                )}</div></div>
+            </div>
+          ))}
+          {!busy && follow.length > 0 && (
+            <div className="ai-sug">{follow.map((f) => <button type="button" key={f} onClick={() => ask(f)}>{f}</button>)}</div>
+          )}
+          <form className="ai-in" onSubmit={(e) => { e.preventDefault(); ask(input); }}>
+            <input value={input} onChange={(e) => setInput(e.target.value)} maxLength={500} enterKeyHint="send"
+              placeholder={standalone && !turns.length ? '규정에 대해 물어보세요 (예: 학생연구자 인건비 기준은?)' : '위 답변에 이어서 물어보세요…'} />
+            <button disabled={busy || !input.trim()}>{busy ? '답변 중' : '보내기'}</button>
+          </form>
+          <div ref={endRef} />
+        </div>
+      )}
+    </>
+  );
+}

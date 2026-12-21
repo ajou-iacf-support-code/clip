@@ -100,7 +100,7 @@ export default function ResultView({ q, laws, tips, sentences, narrow }) {
               <Link href={`/dict?q=${encodeURIComponent(q)}`} className="c-nb dict"><b>open DICT.</b><span>{narrow.terms.length ? `관련 용어 ${narrow.terms.slice(0, 3).join('·')}` : '용어 사전에서 찾기'}</span></Link>
               <Link href={`/ai?q=${encodeURIComponent(q)}`} className="c-nb ai"><b>ask A.I.</b><span>이어서 더 묻기</span></Link>
             </div>
-            <p className="c-note">※ 지금은 찾은 조문과 업무팁을 발췌해 보여 줍니다. AI 요약은 API 키를 연결한 뒤 추가됩니다. 정확한 기준은 원문을 확인하세요.</p>
+            <p className="c-note">※ 찾은 조문과 업무팁에서 발췌한 내용입니다. 정확한 기준은 원문을 확인하세요.</p>
           </div>
         </section>
 

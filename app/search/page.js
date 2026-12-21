@@ -2,6 +2,9 @@ import TopBar from '@/components/TopBar';
 import SearchInput from '@/components/SearchInput';
 import ResultView from '@/components/ResultView';
 import SaveHistory from '@/components/SaveHistory';
+import AiAnswer from '@/components/AiAnswer';
+import { looksLikeQuestion } from '@/lib/aiq';
+import { findArticles } from '@/lib/aisearch';
 import { searchLaws } from '@/lib/laws';
 import { buildRefs } from '@/lib/refs';
 import { logSearch } from '@/lib/searchlog';
@@ -36,7 +39,14 @@ export default async function SearchPage({ searchParams }) {
   }
 
   await logSearch(query);
-  const hits = (await searchLaws(query, 5));
+  let hits = await searchLaws(query, 5);
+  // 질문 문장처럼 모든 단어가 들어간 조문이 없으면, 핵심 단어로 관련 조문을 찾습니다
+  if (!hits.length) {
+    hits = (await findArticles(query, 5).catch(() => [])).map((a) => ({
+      law: a.law, short: a.short, slug: a.slug, no: a.no, title: a.title ?? '',
+      snippet: a.body.slice(0, 110) + (a.body.length > 110 ? '…' : '')
+    }));
+  }
   const tipList = findTips(query, 4);
   // my TIP: 공개 팁 + (로그인했다면) 내 팁
   const user = await currentUser().catch(() => null);
@@ -75,6 +85,7 @@ export default async function SearchPage({ searchParams }) {
           <SearchInput name="q" defaultValue={query} aria-label="검색어" placeholder="규정·업무 검색" />
           <button>찾기</button>
         </form>
+        <AiAnswer key={query} q={query} loggedIn={Boolean(user)} enabled={Boolean(process.env.ANTHROPIC_API_KEY)} auto={looksLikeQuestion(query)} />
         <ResultView
           q={query}
           laws={lawItems}

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import UnknownWord from '@/components/UnknownWord';
 
 const CONS = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 const EXTRA = [['EN', '영어로 시작'], ['NUM', '숫자로 시작'], ['RECENT', '최근 본 용어'], ['ALL', '전체']];
@@ -128,7 +129,9 @@ export default function DictView({ terms, hot, firstCards = {} }) {
           {list.slice(0, shown).map((t) => <TermCard key={t.term} t={t} data={cards[t.term]} rank={rank[t.term]} onOpen={() => remember(t.term)} />)}
         </div>
         {list.length > shown && <button type="button" className="c-dmore" onClick={() => setShown(shown + 60)}>용어 더 보기 ({list.length - shown}개 남음)</button>}
-        {!list.length && <p className="c-none">해당하는 용어가 아직 없습니다.</p>}
+        {!list.length && (sel.word
+          ? <div className="c-cards"><UnknownWord word={sel.word} onPick={(t) => { setText(t); setSel({ word: t }); }} /></div>
+          : <p className="c-none">해당하는 용어가 아직 없습니다.</p>)}
       </div>
       <p className="c-note">※ 용어는 올라온 법령·규정의 정의 조문과 조문 제목에서 자동으로 모은 것입니다. 정의는 원문 그대로입니다. 자주 찾는 단어는 통합 검색에 입력된 검색어(사용자 정보 없이 검색어만)로 순위를 정합니다. 정확한 기준은 원문을 확인하세요.</p>
     </>

@@ -551,3 +551,72 @@ html:has(.c-backbar) [id^="a-"]{scroll-margin-top:64px}
 .c-tskel.s{width:60%}
 @keyframes ctsk{50%{opacity:.45}}
 .c-tnote{font-size:11.5px;color:var(--sub);align-self:center}
+/* 위쪽 오른쪽 메뉴: PC는 글자, 휴대폰은 CLIP 줄에 아이콘+짧은 글자 */
+.c-hs{display:none}
+@media (max-width:899px){
+  .top.c-top{flex-wrap:wrap;row-gap:4px;align-items:center}
+  .top.c-top .logo{order:1}
+  .top.c-top .c-sub{order:2;width:auto;margin-left:auto;gap:2px}
+  .top.c-top .c-tabs{order:3;flex:1 0 100%;flex-wrap:nowrap}
+  .top.c-top .c-hist{flex-direction:column;justify-content:center;gap:1px;height:38px;min-width:38px;padding:0 4px;border-radius:10px;font-size:10px;line-height:1}
+  .top.c-top .c-hist svg{font-size:17px}
+  .top.c-top .c-hist .c-hl{display:none}
+  .top.c-top .c-hist .c-hs{display:block}
+  .top.c-top .c-sub .c-login{height:30px;padding:0 11px;margin-left:4px;font-size:12px}
+  .top.c-top .c-uchip:not(.ghost){padding:0 3px;gap:0;border:0;background:none}
+  .top.c-top .c-uchip:not(.ghost) span{display:none}
+  .top.c-top .c-uchip:not(.ghost) svg{display:none}
+}
+@media (max-width:359px){.top.c-top .c-hist svg{display:block}.top.c-top .c-hist{min-width:32px;padding:0 2px}.top.c-top .c-hist .c-hs{font-size:9px}}
+/* 불러오는 중 자리표시 */
+.c-skel .sk{background:var(--surface2,#e9ebf7);border-radius:12px;animation:ctsk 1.1s ease-in-out infinite}
+.c-skel .sk-h{height:34px;width:220px;margin:6px 0 12px}
+.c-skel .sk-l{height:14px;width:60%;margin-bottom:22px}
+.c-skel .sk-row{height:72px;margin-bottom:12px}
+.c-skel .sk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.c-skel .sk-card{height:180px}
+@media (max-width:899px){.c-skel .sk-grid{grid-template-columns:minmax(0,1fr)}}
+@keyframes ctsk{50%{opacity:.45}}
+/* 지난 질문 */
+.c-h2 .ic.pink{background:color-mix(in srgb,var(--pink2,#d4537e) 14%,transparent);color:var(--pink2,#d4537e)}
+.ask-day h4{margin:22px 0 8px;font-size:13px;color:var(--sub);font-weight:700}
+.ask-item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.ask-q{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:15px;color:var(--ink)}
+.ask-q small{flex:none;font-weight:400;font-size:12px;color:var(--muted)}
+.ask-a{margin:6px 0 8px;font-size:13.5px;line-height:1.6;color:var(--text2,var(--sub))}
+.ask-item .ai-ans{margin:8px 0}
+.ask-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ask-row button,.ask-row .ask-go{font-size:12.5px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface2,transparent);color:var(--ac)}
+.ask-row form{margin-left:auto}
+.ask-row .ask-del{color:#c2185b;border-color:transparent;background:none}
+.ask-clear{display:flex;justify-content:flex-end;margin-top:14px}
+.ask-clear button{border:0;background:none;color:#c2185b;font-size:13px}
+.ask-from{font-size:13px;color:var(--sub);margin:4px 0 10px}
+/* 사전에 없는 말 (AI 연결) */
+.c-tb em.unk{background:color-mix(in srgb,var(--pink2,#d4537e) 14%,transparent);color:var(--pink2,#d4537e)}
+.c-unk-def{margin:8px 0 0;font-size:13.5px;line-height:1.6;color:var(--text2,var(--sub))}
+.c-unk-def small,.c-unk-note{color:var(--muted);font-size:11.5px}
+.c-unk-map{display:flex;flex-wrap:wrap;gap:6px}
+.c-unk-map button{border:0;border-radius:999px;padding:6px 12px;background:var(--indigo);color:#fff;font-size:13px;font-weight:700}
+.c-unk-why{margin:8px 0 0;font-size:13px;line-height:1.6;color:var(--text2,var(--sub))}
+.c-unk-note{margin:12px 0 0}
+.c-unk-note button,.c-unk-off button{border:0;background:none;padding:0;color:var(--ac);font-size:inherit;text-decoration:underline}
+.c-unk-off,.c-unk-wait{margin:8px 0 0;font-size:13.5px;color:var(--sub)}
+.c-unk-wait{display:flex;align-items:center;gap:8px}
+.c-mapnote{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:13.5px;color:var(--text2,var(--sub))}
+.c-mapnote b{color:var(--ac)}
+/* PC: 위쪽 메뉴가 두 줄로 꺾이지 않게 */
+@media (min-width:900px){
+  .top.c-top{flex-wrap:nowrap;gap:10px}
+  .top.c-top .c-tabs{flex-wrap:nowrap;gap:2px}
+  .top.c-top .c-sub{gap:2px;flex:none}
+}
+@media (min-width:900px) and (max-width:1180px){
+  .top.c-top .c-tab{padding:7px 9px;font-size:13.5px}
+  .top.c-top .c-hist{padding:0 9px;gap:5px;font-size:13.5px}
+}
+@media (min-width:900px) and (max-width:1000px){
+  .top.c-top{padding-left:20px;padding-right:20px}
+  .top.c-top .c-hist .c-hl{display:none}
+  .top.c-top .c-hist .c-hs{display:inline}
+}

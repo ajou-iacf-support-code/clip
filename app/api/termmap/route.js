@@ -1,0 +1,39 @@
+// open DICT.에서 사전에 없는 단어를 찾을 때: 저장된 연결이 있으면 바로, 없으면 AI로 연결
+import { currentUser } from '@/auth';
+import { query } from '@/lib/db';
+import { aiEnabled } from '@/lib/aikey';
+import { useOne } from '@/lib/aiusage';
+import { isAdmin } from '@/lib/usersdb';
+import { getMaps, makeMap, mapArts, normWord } from '@/lib/termmap';
+
+export const maxDuration = 30;
+
+export async function POST(req) {
+  const body = await req.json().catch(() => ({}));
+  const word = String(body.word || '').trim().slice(0, 30);
+  if (!word) return Response.json({ error: '단어를 적어 주세요.' }, { status: 400 });
+
+  const user = await currentUser().catch(() => null);
+  let m = (await getMaps([word]))[normWord(word)];
+  if (!m) {
+    if (!user) return Response.json({ error: 'login' }, { status: 401 });
+    if (!aiEnabled()) return Response.json({ error: 'ready' }, { status: 503 });
+    const left = await useOne(user.email);
+    if (left < 0) return Response.json({ error: '오늘 AI 사용 횟수를 모두 썼어요. 내일 다시 써 주세요.' }, { status: 429 });
+    try { m = await makeMap(word); } catch (e) {
+      console.error('단어 연결 실패', e?.message);
+      return Response.json({ error: 'AI가 연결하지 못했어요. 잠시 후 다시 해 주세요.' }, { status: 502 });
+    }
+  }
+  const arts = await mapArts(m.terms);
+  return Response.json({ ...m, word, arts: arts.list, total: arts.total, admin: Boolean(user && isAdmin(user.email)) });
+}
+
+// 관리자: 연결 결과 지우기 (다시 찾으면 새로 연결)
+export async function DELETE(req) {
+  const user = await currentUser().catch(() => null);
+  if (!user || !isAdmin(user.email)) return Response.json({ error: '관리자만 지울 수 있어요.' }, { status: 403 });
+  const { word } = await req.json().catch(() => ({}));
+  await query('delete from term_map where word = $1', [normWord(word)]).catch(() => {});
+  return Response.json({ ok: true });
+}

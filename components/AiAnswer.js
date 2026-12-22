@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { looksLikeQuestion } from '@/lib/aiq';
 
 // 답변 글에서 [3] → 근거 조문 칩, **굵게** → 굵은 글자
-function Rich({ text, sources }) {
+export function Rich({ text, sources }) {
   const byN = Object.fromEntries(sources.map((s) => [s.n, s]));
   return text.split(/\n{1,}/).filter((p) => p.trim()).map((p, pi) => (
     <p key={pi}>
@@ -26,21 +26,22 @@ function Rich({ text, sources }) {
   ));
 }
 
-const splitFollow = (raw) => {
+export const splitFollow = (raw) => {
   const i = raw.indexOf('<<추가질문>>');
   if (i < 0) return { text: raw.replace(/<<?추?가?질?문?>?>?$/, ''), follow: [] };
   return { text: raw.slice(0, i).trim(), follow: raw.slice(i + 8).split('|').map((x) => x.trim()).filter(Boolean).slice(0, 3) };
 };
 
 // 답변 안에서 실제로 인용한 조문 (인용이 없으면 위에서부터 4개)
-const citedOf = (text, sources) => {
+export const citedOf = (text, sources) => {
   const ns = new Set([...text.matchAll(/\[(\d+(?:\s*,\s*\d+)*)\]/g)].flatMap((m) => m[1].split(/\s*,\s*/).map(Number)));
   const list = sources.filter((s) => ns.has(s.n));
   return list.length ? list : sources.slice(0, 4);
 };
 
-export default function AiAnswer({ q = '', loggedIn, enabled, auto = false, standalone = false }) {
-  const [turns, setTurns] = useState([]);   // { q, raw, sources, status: 'wait'|'stream'|'done'|'error', error }
+export default function AiAnswer({ q = '', loggedIn, enabled, auto = false, standalone = false, initialTurns = null }) {
+  // initialTurns: 지난 질문에서 '이어서 묻기'로 온 경우 그 대화를 먼저 보여 줌
+  const [turns, setTurns] = useState(() => (initialTurns || []).map((t) => ({ q: t.q, raw: t.a, sources: t.sources || [], status: 'done' })));   // { q, raw, sources, status: 'wait'|'stream'|'done'|'error', error }
   const [left, setLeft] = useState(null);
   const [input, setInput] = useState('');
   const busy = turns.some((t) => t.status === 'wait' || t.status === 'stream');
@@ -89,10 +90,11 @@ export default function AiAnswer({ q = '', loggedIn, enabled, auto = false, stan
   };
 
   // 받은 답은 이 탭에 저장해 두고, 근거를 보고 돌아왔을 때 다시 묻지 않고 보여 줍니다 (횟수 절약)
-  const cacheKey = `clip:ai:${standalone ? 'ai' : 's'}:${q}`;
+  const cacheKey = `clip:ai:${standalone ? 'ai' : 's'}:${initialTurns?.length ? `from${initialTurns[0].id}` : q}`;
   useEffect(() => {
     if (started.current || !loggedIn || !enabled) return;
     started.current = true;
+    if (initialTurns?.length) return;
     try {
       const c = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
       if (c?.turns?.length) { setTurns(c.turns); setLeft(c.left ?? null); return; }

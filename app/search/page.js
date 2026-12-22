@@ -16,6 +16,7 @@ import { currentUser } from '@/auth';
 import { findTips } from '@/content/tips';
 import { matchRoute } from '@/content/routes';
 import { relatedTerms } from '@/lib/dict';
+import { expandWithMap } from '@/lib/termmap';
 
 export const metadata = { title: '통합 검색' };
 
@@ -49,9 +50,13 @@ export default async function SearchPage({ searchParams }) {
     relatedTerms(query).catch(() => [])
   ]);
   let hits = found;
+  let mapNotes = [];
   // 질문 문장처럼 모든 단어가 들어간 조문이 없으면, 핵심 단어로 관련 조문을 찾습니다
+  // 규정에 없는 말(예: GPU)은 사전에서 연결해 둔 규정 용어로 바꿔 함께 찾습니다
   if (!hits.length) {
-    hits = (await findArticles(query, 5).catch(() => [])).map((a) => ({
+    const mapped = await expandWithMap(query).catch(() => ({ extra: [], notes: [] }));
+    mapNotes = mapped.notes;
+    hits = (await findArticles([query, ...mapped.extra].join(' '), 5).catch(() => [])).map((a) => ({
       law: a.law, short: a.short, slug: a.slug, no: a.no, title: a.title ?? '',
       snippet: a.body.slice(0, 110) + (a.body.length > 110 ? '…' : '')
     }));
@@ -93,6 +98,9 @@ export default async function SearchPage({ searchParams }) {
           <button>찾기</button>
         </form>
         <BackMark q={query}>
+        {mapNotes.map((m) => (
+          <p key={m.word} className="c-mapnote">&lsquo;{m.word}&rsquo;은(는) 올라온 규정에 없는 말이라 <b>{m.terms.join(' · ')}</b>(으)로 바꿔 찾았어요.</p>
+        ))}
         <AiAnswer key={query} q={query} loggedIn={Boolean(user)} enabled={aiEnabled()} auto={looksLikeQuestion(query)} />
         <ResultView
           q={query}

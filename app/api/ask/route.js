@@ -5,6 +5,8 @@ import { currentUser } from '@/auth';
 import { findArticles } from '@/lib/aisearch';
 import { useOne } from '@/lib/aiusage';
 import { aiProvider } from '@/lib/aikey';
+import { saveTurn } from '@/lib/aihist';
+import { expandWithMap } from '@/lib/termmap';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -38,13 +40,16 @@ export async function POST(req) {
   if (left < 0) return Response.json({ error: '오늘 질문 횟수를 모두 썼어요. 내일 다시 써 주세요.' }, { status: 429 });
 
   // 이어서 묻는 질문은 앞 질문도 함께 넣어 조문을 찾습니다
-  const arts = await findArticles([question, ...history.slice(-2).map((t) => t.q)].join(' '), 16);
+  // 규정에 없는 말(예: GPU)은 연결된 규정 용어(예: 연구시설ㆍ장비)로 바꿔 함께 찾습니다
+  const mapped = await expandWithMap(question, { create: true }).catch(() => ({ extra: [], notes: [] }));
+  const arts = await findArticles([question, ...history.slice(-2).map((t) => t.q), ...mapped.extra].join(' '), 16);
+  const mapNote = mapped.notes.map((m) => `'${m.word}'은(는) 규정에서 ${m.terms.join(', ')}에 해당할 수 있음`).join('; ');
   const sources = arts.map((a, i) => ({ n: i + 1, law: a.law, slug: a.slug, short: a.short, no: a.no, title: a.title, kind: a.kind }));
   const ctx = arts.map((a, i) => `[${i + 1}] ${a.name} ${a.no}${a.title ? `(${a.title})` : ''} — ${a.kind}\n${a.body}`).join('\n\n');
 
   const messages = [];
   for (const t of history) { messages.push({ role: 'user', content: t.q }, { role: 'assistant', content: t.a }); }
-  messages.push({ role: 'user', content: `<조문>\n${ctx || '(관련 조문을 찾지 못함)'}\n</조문>\n\n질문: ${question}` });
+  messages.push({ role: 'user', content: `<조문>\n${ctx || '(관련 조문을 찾지 못함)'}\n</조문>\n${mapNote ? `\n참고(용어 연결): ${mapNote}\n` : ''}\n질문: ${question}` });
 
   const opened = provider === 'gemini' ? await openGemini(messages) : await openClaude(messages);
   if (opened.error) return Response.json({ error: opened.error }, { status: 502 });
@@ -56,6 +61,7 @@ export async function POST(req) {
       const reader = opened.res.body.getReader();
       const dec = new TextDecoder();
       let buf = '';
+      let full = '';   // 지난 질문에 저장할 답 전체
       const cut = () => ctl.enqueue(enc.encode('\n\n(답변이 중간에 끊겼어요. 다시 시도해 주세요.)'));
       try {
         for (;;) {
@@ -69,12 +75,14 @@ export async function POST(req) {
             try {
               const ev = JSON.parse(line.slice(5));
               const r = opened.pick(ev);
-              if (r.text) ctl.enqueue(enc.encode(r.text));
+              if (r.text) { full += r.text; ctl.enqueue(enc.encode(r.text)); }
               if (r.error) cut();
             } catch { /* 깨진 줄은 건너뜀 */ }
           }
         }
       } catch { cut(); }
+      // 답이 끝까지 왔으면 지난 질문에 저장 (저장이 실패해도 답은 그대로 보여 줌)
+      if (full.trim()) await saveTurn(user.email, question, full, sources).catch((e) => console.error('지난 질문 저장 실패', e?.message));
       ctl.close();
     }
   });

@@ -4,9 +4,10 @@ import { query } from '@/lib/db';
 import { aiEnabled } from '@/lib/aikey';
 import { useOne } from '@/lib/aiusage';
 import { isAdmin } from '@/lib/usersdb';
+import { aiErrorText } from '@/lib/aicall';
 import { getMaps, makeMap, mapArts, normWord } from '@/lib/termmap';
 
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 export async function POST(req) {
   const body = await req.json().catch(() => ({}));
@@ -22,7 +23,7 @@ export async function POST(req) {
     if (left < 0) return Response.json({ error: '오늘 AI 사용 횟수를 모두 썼어요. 내일 다시 써 주세요.' }, { status: 429 });
     try { m = await makeMap(word); } catch (e) {
       console.error('단어 연결 실패', e?.message);
-      return Response.json({ error: 'AI가 연결하지 못했어요. 잠시 후 다시 해 주세요.' }, { status: 502 });
+      return Response.json({ error: aiErrorText(e) }, { status: 502 });
     }
   }
   const arts = await mapArts(m.terms);

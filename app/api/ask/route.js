@@ -6,6 +6,7 @@ import { currentUser } from '@/auth';
 import { findArticles } from '@/lib/aisearch';
 import { useOne } from '@/lib/aiusage';
 import { aiProvider } from '@/lib/aikey';
+import { callGemini } from '@/lib/gemini';
 import { saveTurn } from '@/lib/aihist';
 import { expandWithMap } from '@/lib/termmap';
 
@@ -99,7 +100,7 @@ export async function POST(req) {
         if (!full.trim()) cut();
       } catch { cut(); }
       // Vercel 로그에서 어디가 느린지 볼 수 있게 남김
-      console.log(`AI 답변 시간(ms): 조문 찾기 ${t1 - t0}, 첫 글자까지 ${first ? first - t1 : '-'}, 전체 ${Date.now() - t0}`);
+      console.log(`AI 답변 시간(ms) ${opened.model || provider}: 조문 찾기 ${t1 - t0}, 첫 글자까지 ${first ? first - t1 : '-'}, 전체 ${Date.now() - t0}`);
       // 답이 끝까지 왔으면 지난 질문에 저장 (저장이 실패해도 답은 그대로 보여 줌)
       if (full.trim()) await saveTurn(user.email, question, full, sources).catch((e) => console.error('지난 질문 저장 실패', e?.message));
       end();
@@ -134,28 +135,17 @@ async function call(name, url, init) {
   return { res };
 }
 
-// Google Gemini (aistudio.google.com 에서 받은 키)
+// Google Gemini (aistudio.google.com 에서 받은 키). 붐비면 다른 Gemini 모델로 자동으로 넘어갑니다
 async function openGemini(messages) {
-  const base = (process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com').replace(/\/$/, '');
-  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
-  const contents = messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
-  // 생각은 짧게(low) 시켜 첫 글자가 빨리 나오게 합니다
-  const go = (think) => call('Gemini', `${base}/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM }] },
-      contents,
-      generationConfig: { maxOutputTokens: 8192, ...(think ? { thinkingConfig: { thinkingLevel: 'low' } } : {}) }
-    })
+  const r = await callGemini('streamGenerateContent?alt=sse', {
+    systemInstruction: { parts: [{ text: SYSTEM }] },
+    contents: messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+    generationConfig: { maxOutputTokens: 8192 }
   });
-  let r = await go(true);
-  // 잠깐 붐비면 한 번 더. 400이면 '생각' 설정을 모르는 모델일 수 있어 빼고 다시
-  if (r.status === 500 || r.status === 503) { await new Promise((ok) => setTimeout(ok, 800)); r = await go(true); }
-  else if (r.status === 400 && !/API_KEY_INVALID|API key not valid/i.test(r.detail)) r = await go(false);
-  if (r.error) return r;
+  if (!r.res) return { error: r.status === 'time' ? 'AI 답이 너무 늦어요. 잠시 후 다시 해 주세요.' : errorText(r.status, r.detail) };
   return {
     res: r.res,
+    model: r.model,
     pick: (ev) => {
       if (ev.error) return { error: true };
       const parts = ev.candidates?.[0]?.content?.parts || [];

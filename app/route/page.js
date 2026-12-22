@@ -1,16 +1,23 @@
 import Link from 'next/link';
 import TopBar from '@/components/TopBar';
-import NaviView from '@/components/NaviView';
+import NaviOptions from '@/components/NaviOptions';
 import { routes, matchRoute } from '@/content/routes';
 import { buildRefs } from '@/lib/refs';
+import { savedRoute, routeKeys } from '@/lib/navi';
+import { aiEnabled } from '@/lib/aikey';
+import { isAdmin } from '@/lib/usersdb';
+import { currentUser } from '@/auth';
 
 export const metadata = { title: 'job NAVI. 길찾기' };
 
 export default async function RoutePage({ searchParams }) {
   const { q = '' } = await searchParams;
-  const query = String(q).trim();
+  const query = String(q).trim().slice(0, 200);
   const route = matchRoute(query);
-  const refs = route ? await buildRefs([...route.checks.flatMap((c) => c.refs), ...route.arrive.refs]) : null;
+  const withRefs = async (r) => (r ? { route: r, items: (await buildRefs(routeKeys(r))).items } : null);
+  const [law, ai, user] = query
+    ? await Promise.all([withRefs(route), savedRoute(query).then(withRefs).catch(() => null), currentUser().catch(() => null)])
+    : [null, null, null];
 
   return (
     <>
@@ -23,10 +30,10 @@ export default async function RoutePage({ searchParams }) {
           <input id="navi-q" name="q" defaultValue={query} placeholder="예: 출장 다녀와서 숙박비를 정산해야 한다" />
           <button>경로 찾기</button>
         </form>
-        {route && <NaviView route={route} items={refs.items} />}
-        {!route && (
+        {query && <NaviOptions key={query} q={query} law={law} ai={ai} loggedIn={Boolean(user)} enabled={aiEnabled()} admin={Boolean(user && isAdmin(user.email))} />}
+        {!query && (
           <div className="c-empty">
-            <p>{query ? `“${query}”에 맞는 경로가 아직 없습니다.` : '지금 상황을 적어 보세요.'} 등록된 경로:</p>
+            <p>지금 상황을 적어 보세요. 정리해 둔 경로:</p>
             <div className="c-chips">
               {routes.map((r) => <Link key={r.id} href={`/route?q=${encodeURIComponent(r.title)}`} className="c-chip law">{r.title}</Link>)}
             </div>

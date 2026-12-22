@@ -134,9 +134,9 @@ a.c-card{display:block}a.c-card:hover{border-color:var(--line2)}
 
 /* ask A.I. */
 .c-me{margin:0 0 14px auto;width:fit-content;max-width:75%;background:var(--indigo);color:#fff;border-radius:16px 16px 4px 16px;padding:10px 15px;font-size:15px}
-.c-ai{background:var(--surface);border:1.5px solid var(--line);border-radius:4px 18px 18px 18px;padding:18px 20px}
+.c-ai:not(.mbox){background:var(--surface);border:1.5px solid var(--line);border-radius:4px 18px 18px 18px;padding:18px 20px}
 .c-ai .c-mhd em{background:color-mix(in srgb,var(--pink) 13%,transparent);color:var(--pink2)}
-.c-ai>p{font-size:15px;line-height:1.8;margin:10px 0}
+.c-ai:not(.mbox)>p{font-size:15px;line-height:1.8;margin:10px 0}
 .c-ask{margin-top:18px;max-width:none}
 
 /* 휴대폰 */
@@ -620,3 +620,20 @@ html:has(.c-backbar) [id^="a-"]{scroll-margin-top:64px}
   .top.c-top .c-hist .c-hl{display:none}
   .top.c-top .c-hist .c-hs{display:inline}
 }
+
+/* 길찾기 경로 옵션 */
+.c-ropt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-6px 0 10px}
+.c-ro{--oc:var(--c-navi);text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;cursor:pointer;font-family:inherit;color:var(--ink);min-width:0}
+.c-ro.ai{--oc:var(--pink2)}
+.c-ro b{display:flex;align-items:center;gap:7px;font-size:15px}.c-ro b svg{width:19px;height:19px;color:var(--oc);flex:none}
+.c-ro small{display:block;margin-top:4px;font-size:12px;color:var(--sub);line-height:1.5}
+.c-ro:hover{border-color:var(--oc)}
+.c-ro.on{border-color:var(--oc);box-shadow:inset 0 0 0 1px var(--oc);background:color-mix(in srgb,var(--oc) 8%,var(--surface))}
+.c-ro.off b{color:var(--sub)}
+.c-rmsg{margin:0 0 14px;font-size:12.5px;color:var(--sub);min-height:1.5em}
+.c-navi .c-chips{gap:9px}
+.c-chip.lit{box-shadow:0 0 0 2px currentColor}
+.c-chip.blink{animation:chipBlink .5s ease-in-out 4}
+@keyframes chipBlink{50%{background:#FFD54A;color:#3B2A00;transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.c-chip.blink{animation:none}}
+@media (max-width:899px){.c-wrap.navi .c-ropt,.c-wrap.navi .c-rmsg,.c-wrap.navi .c-empty{margin-right:30px}.c-ro{padding:10px 11px}.c-ro b{font-size:13.5px;gap:5px}.c-ro small{font-size:11px}}

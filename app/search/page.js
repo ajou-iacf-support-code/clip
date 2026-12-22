@@ -1,3 +1,4 @@
+import { aiEnabled } from '@/lib/aikey';
 import { after } from 'next/server';
 import TopBar from '@/components/TopBar';
 import SearchInput from '@/components/SearchInput';
@@ -92,7 +93,7 @@ export default async function SearchPage({ searchParams }) {
           <button>찾기</button>
         </form>
         <BackMark q={query}>
-        <AiAnswer key={query} q={query} loggedIn={Boolean(user)} enabled={Boolean(process.env.ANTHROPIC_API_KEY)} auto={looksLikeQuestion(query)} />
+        <AiAnswer key={query} q={query} loggedIn={Boolean(user)} enabled={aiEnabled()} auto={looksLikeQuestion(query)} />
         <ResultView
           q={query}
           laws={lawItems}

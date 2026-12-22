@@ -83,7 +83,10 @@ export default function AiAnswer({ q = '', loggedIn, enabled, auto = false, stan
           patch({ raw });
         }
       }
-      patch({ raw, status: 'done' });
+      const bad = raw.indexOf('<<오류>>');
+      if (bad >= 0) patch({ status: 'error', error: raw.slice(bad + 6).trim() || 'AI 답변을 받지 못했어요.' });
+      else if (!raw.trim()) patch({ status: 'error', error: 'AI 답변을 받지 못했어요. 다시 시도해 주세요.' });
+      else patch({ raw, status: 'done' });
     } catch {
       patch({ status: 'error', error: '연결이 끊겼어요. 다시 시도해 주세요.' });
     }
@@ -126,7 +129,7 @@ export default function AiAnswer({ q = '', loggedIn, enabled, auto = false, stan
   const follow = lastDone ? splitFollow(lastDone.raw).follow : [];
 
   const AnswerBody = ({ t }) => {
-    if (t.status === 'wait') return <p className="ai-wait"><span className="ai-dot" />관련 조문을 찾아 답을 쓰는 중…</p>;
+    if (t.status === 'wait' || (t.status === 'stream' && (!t.raw.trim() || t.raw.startsWith('<<')))) return <p className="ai-wait"><span className="ai-dot" />관련 조문을 찾아 답을 쓰는 중…</p>;
     if (t.status === 'error') return <p className="ai-err">{t.error}</p>;
     const { text } = splitFollow(t.raw);
     return <div className="ai-ans"><Rich text={text} sources={t.sources} />{t.status === 'stream' && <span className="ai-caret" />}</div>;

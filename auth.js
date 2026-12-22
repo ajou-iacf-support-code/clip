@@ -21,7 +21,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       const email = String(profile?.email || '').toLowerCase();
       if (!profile?.email_verified || !email.endsWith('@' + DOMAIN)) return false;
       if (!(await isAllowed(email))) return '/login?error=NotAllowed';
-      touchLogin(email).catch(() => {});
+      // 저장이 끝날 때까지 기다립니다 (기다리지 않으면 Vercel이 먼저 멈춰 기록이 안 남음)
+      await touchLogin(email).catch((e) => console.error('로그인 시각 저장 실패', e?.message));
       return true;
     }
   }

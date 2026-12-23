@@ -1,73 +1,101 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import { useState } from 'react';
 import NaviView from '@/components/NaviView';
 import { LawIcon, AiIcon } from '@/components/Icons';
 
-// 길찾기 경로 옵션: 법령·규정 추천(정리해 둔 경로) / A.I. 추천(규정을 읽고 새로 짠 경로)
-// law, ai: { route, items } 또는 null
-export default function NaviOptions({ q, law, ai: saved, loggedIn, enabled, admin }) {
-  const [mode, setMode] = useState(law ? 'law' : 'ai');
-  const [ai, setAi] = useState(saved ? { s: 'ok', ...saved } : { s: 'idle' });
+const isAi = (id) => id === 'ai' || id === 'ai2';
+const AI = {
+  ai: { name: 'A.I. 추천 경로', desc: '내 상황에 맞춰 새로 짜기' },
+  ai2: { name: 'A.I. 다른 추천', desc: '다른 관점으로 다시 짜기' }
+};
+
+// 길찾기: 추천을 받을지 묻고 → 한 단계씩 보여 주며 → 단계마다 계속 갈지, 다른 경로로 바꿀지 고릅니다
+// paths: 법령·규정·공개 팁으로 만든 경로들 [{ id, name, desc, route, items }] (AI를 쓰지 않음)
+export default function NaviOptions({ q, paths, n, saved, loggedIn, enabled, admin }) {
+  const has = paths.length > 0;
+  const [mode, setMode] = useState(has ? 'law' : 'ai');
+  const [view, setView] = useState('ask');          // ask 묻기 · no 다른 경로 고르기 · go 안내 중
+  const [first, setFirst] = useState('');           // 안내를 시작한 경로
   const [hint, setHint] = useState('');
-  const asked = useRef(false);
+  const [ai, setAi] = useState({ ai: saved?.ai ? { s: 'ok', ...saved.ai } : null, ai2: saved?.ai2 ? { s: 'ok', ...saved.ai2 } : null });
 
-  const load = async () => {
-    if (!enabled) return setAi({ s: 'err', msg: 'A.I. 추천은 준비 중이에요.' });
-    if (!loggedIn) return setAi({ s: 'login' });
-    setAi({ s: 'wait' });
+  // 경로 하나의 내용. 법령·규정 경로는 이미 있고, A.I. 경로는 받아 온 상태(s)를 함께 줌
+  const getPath = (id) => (isAi(id) ? { id, ...AI[id], ...(ai[id] || { s: 'idle' }) } : { s: 'ok', ...paths.find((p) => p.id === id) });
+
+  const load = async (id) => {
+    const set = (v) => setAi((o) => ({ ...o, [id]: v }));
+    if (!enabled) return set({ s: 'err', msg: 'A.I. 추천은 준비 중이에요.' });
+    if (!loggedIn) return set({ s: 'login' });
+    set({ s: 'wait' });
     try {
-      const r = await fetch('/api/route-ai', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q }) });
+      const r = await fetch('/api/route-ai', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q, alt: id === 'ai2' }) });
       const j = await r.json().catch(() => ({}));
-      if (r.status === 401) return setAi({ s: 'login' });
-      if (!r.ok) return setAi({ s: 'err', msg: j.error || 'A.I. 추천을 받지 못했어요.' });
-      setAi(j.none ? { s: 'none' } : { s: 'ok', route: j.route, items: j.items });
-    } catch { setAi({ s: 'err', msg: '연결이 끊겼어요.' }); }
+      if (r.status === 401) return set({ s: 'login' });
+      if (!r.ok) return set({ s: 'err', msg: j.error || 'A.I. 추천을 받지 못했어요.' });
+      set(j.none ? { s: 'none' } : { s: 'ok', route: j.route, items: j.items });
+    } catch { set({ s: 'err', msg: '연결이 끊겼어요.' }); }
   };
-  // 정리해 둔 경로가 없으면 A.I. 추천으로 바로 넘어갑니다
-  useEffect(() => {
-    if (mode !== 'ai' || ai.s !== 'idle' || asked.current) return;
-    asked.current = true;
-    load();
-  }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const redo = async () => {
-    await fetch('/api/route-ai', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q }) }).catch(() => {});
-    load();
-  };
-  const count = (x) => {
-    const tips = x.items.filter((i) => i.group === 'tip').length;
-    return `점검 ${x.route.checks.length}단계 · 근거 조문 ${x.items.length - tips}${tips ? ` · 업무팁 ${tips}` : ''}`;
+  // 경로를 고르면 부름: A.I. 경로가 아직 없으면 받아 옴
+  const need = (id) => { if (isAi(id) && !['ok', 'wait'].includes(ai[id]?.s)) load(id); };
+  const redo = async (id) => {
+    await fetch('/api/route-ai', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q, alt: id === 'ai2' }) }).catch(() => {});
+    setFirst(id); setView('ask'); setAi((o) => ({ ...o, [id]: null }));
   };
 
+  // 지금 경로 말고 고를 수 있는 경로 (A.I. 다른 추천은 A.I. 추천을 받은 뒤에)
+  const others = (cur) => [...paths.map((p) => p.id), 'ai', ...(cur === 'ai' || ai.ai?.s === 'ok' || ai.ai2 ? ['ai2'] : [])].filter((id) => id !== cur);
+  const start = (id) => { setMode(isAi(id) ? 'ai' : 'law'); setFirst(id); setView('go'); need(id); };
+  const pick = (m) => {
+    if (m === 'law' && !has) return setHint('이 상황에 맞는 규정이나 공개 팁을 찾지 못했어요. A.I. 추천을 받아 보세요.');
+    setHint(''); setMode(m); setView('ask');
+  };
+
+  const cnt = [n.law && `조문 ${n.law}`, n.tip && `공개 팁 ${n.tip}`, n.file && `첨부 파일 ${n.file}`].filter(Boolean).join(' · ');
   return (
     <>
       <div className="c-ropt" role="group" aria-label="경로 옵션">
-        <button type="button" className={`c-ro${mode === 'law' ? ' on' : ''}${law ? '' : ' off'}`} aria-pressed={mode === 'law'}
-          onClick={() => (law ? (setMode('law'), setHint('')) : setHint('이 상황에는 정리해 둔 법령·규정 경로가 없어요. A.I. 추천 경로를 봐 주세요.'))}>
-          <b><LawIcon />법령·규정 추천</b><small>{law ? count(law) : '정리해 둔 경로가 없어요'}</small>
+        <button type="button" className={`c-ro${mode === 'law' ? ' on' : ''}${has ? '' : ' off'}`} aria-pressed={mode === 'law'} onClick={() => pick('law')}>
+          <b><LawIcon />법령·규정 추천</b><small>{has ? `맞는 근거: ${cnt}` : '맞는 규정이나 공개 팁이 없어요'}</small>
         </button>
-        <button type="button" className={`c-ro ai${mode === 'ai' ? ' on' : ''}`} aria-pressed={mode === 'ai'} onClick={() => { setMode('ai'); setHint(''); }}>
-          <b><AiIcon />A.I. 추천</b><small>{ai.s === 'ok' ? count(ai) : '올라온 규정을 읽고 내 상황에 맞춰 짜요'}</small>
+        <button type="button" className={`c-ro ai${mode === 'ai' ? ' on' : ''}`} aria-pressed={mode === 'ai'} onClick={() => pick('ai')}>
+          <b><AiIcon />A.I. 추천</b><small>올라온 규정을 읽고 내 상황에 맞춰 짜요</small>
         </button>
       </div>
-      <p className="c-rmsg" aria-live="polite">{hint || (mode === 'ai'
-        ? `${!law && ai.s === 'ok' ? '정리해 둔 경로가 없어 A.I.가 추천했어요. ' : ''}${ai.s === 'ok' ? 'A.I. 추천은 틀릴 수 있으니 근거 조문을 꼭 확인하세요.' : ''}`
-        : '확인한 일을 체크하면 관련된 법령·팁이 깜빡여요.')}</p>
+      <p className="c-rmsg" aria-live="polite">{hint}</p>
 
-      {mode === 'law' && law && <NaviView key="law" route={law.route} items={law.items} />}
-      {mode === 'ai' && ai.s === 'ok' && <>
-        <NaviView key="ai" route={ai.route} items={ai.items} ai />
-        {admin && <p className="c-unk-note"><button type="button" onClick={redo}>경로 다시 짜기 (관리자)</button></p>}
-      </>}
-      {mode === 'ai' && ai.s !== 'ok' && (
-        <div className="c-empty">
-          {(ai.s === 'wait' || ai.s === 'idle') && <><p className="c-unk-wait"><span className="ai-dot" />올라온 규정을 읽고 경로를 짜는 중…</p><div className="c-tskel" /><div className="c-tskel s" /></>}
-          {ai.s === 'login' && <p>로그인하면 A.I.가 올라온 규정을 근거로 경로를 추천해 드려요. <Link href={`/login?next=${encodeURIComponent(`/route?q=${encodeURIComponent(q)}`)}`}>로그인 →</Link></p>}
-          {ai.s === 'none' && <p>올라온 규정에서 이 상황에 맞는 근거를 찾지 못했어요. 상황을 조금 더 자세히 적어 보세요.</p>}
-          {ai.s === 'err' && <p className="c-unk-off">{ai.msg} <button type="button" onClick={load}>다시 시도</button></p>}
+      {view === 'ask' && (
+        <div className="c-ask">
+          <b>{mode === 'law' ? '법령·규정 경로로 추천을 받으시겠습니까?' : 'A.I. 경로로 추천을 받으시겠습니까?'}</b>
+          <p>{mode === 'law'
+            ? `규정의 항·호와 공개 팁${loggedIn ? ', 첨부 파일' : ''}에서 찾은 근거로 안내합니다.${loggedIn ? '' : ' 로그인하면 공개 팁의 첨부 파일에서도 찾아요.'}`
+            : `${has ? '' : '맞는 규정이나 공개 팁이 없어 A.I. 추천을 골랐어요. '}${ai.ai?.s === 'ok' ? '이미 짜 둔 경로가 있어 AI 횟수를 쓰지 않습니다.' : loggedIn ? '오늘 AI 횟수에서 1회를 씁니다.' : 'A.I. 추천은 로그인한 뒤 쓸 수 있어요.'}`}</p>
+          <div className="c-btns">
+            <button type="button" className="pri" onClick={() => start(mode)}>예</button>
+            <button type="button" onClick={() => setView('no')}>아니오, 다른 경로 보기</button>
+          </div>
         </div>
       )}
+      {view === 'no' && (
+        <div className="c-ask">
+          <b>다른 경로를 골라 주세요</b>
+          <Alts ids={others(mode)} getPath={getPath} onPick={start} />
+          <div className="c-btns"><button type="button" onClick={() => setView('ask')}>돌아가기</button></div>
+        </div>
+      )}
+      {view === 'go' && <NaviView q={q} first={first} getPath={getPath} others={others} need={need} load={load}
+        onPath={(id) => setMode(isAi(id) ? 'ai' : 'law')} onReset={() => { setMode(has ? 'law' : 'ai'); setView('ask'); }} redo={admin ? redo : null} />}
     </>
+  );
+}
+
+// 고를 수 있는 다른 경로 목록
+export function Alts({ ids, getPath, onPick }) {
+  return (
+    <div className="c-alts">
+      {ids.map((id) => {
+        const p = getPath(id);
+        return <button key={id} type="button" className={`c-ro${isAi(id) ? ' ai' : ''}`} onClick={() => onPick(id)}><b>{isAi(id) ? <AiIcon /> : <LawIcon />}{p.name}</b><small>{p.desc}</small></button>;
+      })}
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 'use server';
 // my TIP 저장·삭제, 로그인·로그아웃 (서버에서만 실행)
+import { after } from 'next/server';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { signIn, signOut, currentUser } from '@/auth';
@@ -7,6 +8,7 @@ import { createTip, updateTip, deleteTip } from '@/lib/tipsdb';
 import { isAdmin } from '@/lib/usersdb';
 import { ownerKey, delBlobs } from '@/lib/blobstore';
 import { validPath } from '@/lib/tipfiles';
+import { indexFiles } from '@/lib/filetext';
 
 export async function loginAction(formData) {
   const next = String(formData.get('next') || '/tips');
@@ -30,6 +32,8 @@ export async function saveTipAction(input) {
   } catch (e) {
     return { error: e.message || '저장하지 못했어요.' };
   }
+  // 공개 팁의 첨부 파일은 길찾기에서 찾을 수 있게 글자를 뽑아 둡니다 (저장을 기다리게 하지 않음)
+  after(() => indexFiles(5));
   revalidatePath('/tips');
   redirect('/tips');
 }

@@ -637,3 +637,23 @@ html:has(.c-backbar) [id^="a-"]{scroll-margin-top:64px}
 @keyframes chipBlink{50%{background:#FFD54A;color:#3B2A00;transform:scale(1.05)}}
 @media (prefers-reduced-motion:reduce){.c-chip.blink{animation:none}}
 @media (max-width:899px){.c-wrap.navi .c-ropt,.c-wrap.navi .c-rmsg,.c-wrap.navi .c-empty{margin-right:30px}.c-ro{padding:10px 11px}.c-ro b{font-size:13.5px;gap:5px}.c-ro small{font-size:11px}}
+
+/* 길찾기: 예/아니오와 단계별 경로 선택 */
+.c-ask{background:var(--surface);border:1.5px solid var(--ac);border-radius:14px;padding:16px 18px}
+.c-ask>b{display:block;font-size:16px;color:var(--ink)}
+.c-ask>p{margin:5px 0 0;font-size:13px;color:var(--sub);line-height:1.6}
+.c-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.c-btns button{font-family:inherit;font-size:13.5px;font-weight:700;padding:9px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.c-btns button:hover{border-color:var(--ac)}
+.c-btns button.pri{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.c-alts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin-top:12px}
+.c-turn{border-top:1px dashed var(--line);margin-top:13px;padding-top:12px}
+.c-turn>.c-btns:first-child{margin-top:0}
+.c-rmsg:empty{min-height:0;margin:0}
+.c-turn>p{margin:0;font-size:13px;color:var(--sub)}
+.c-box .c-pn-t{float:right;font-weight:500;letter-spacing:0;color:var(--sub)}
+.c-node.now .c-box{border-color:var(--ac)}
+.c-node.now{animation:nodeIn .25s ease-out}
+@keyframes nodeIn{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.c-node.now{animation:none}}
+@media (max-width:899px){.c-ask{margin-right:30px;padding:13px 14px}.c-ask>b{font-size:14.5px}.c-alts{grid-template-columns:1fr}.c-btns button{padding:9px 13px;font-size:13px}}

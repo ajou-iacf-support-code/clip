@@ -1,4 +1,5 @@
 'use client';
+import { tableCells } from '@/lib/clause';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import BackBar from '@/components/BackBar';
@@ -11,6 +12,42 @@ function paraClass(t) {
   if (/^\[(전문개정|본조신설|제목개정|시행일|종전)/.test(t) || /^<(개정|신설)/.test(t)) return 'rev';
   if (/^(\d+\.|[가-하]\.|\d+\))/.test(t)) return 'sub';
   return '';
+}
+
+// 표 줄('| 칸 | 칸 |')을 표로 (^ 위 칸과 합침, < 왼쪽 칸과 합침)
+const rowText = (t) => (t.startsWith('| ') ? t.replace(/^\| | \|$/g, '').split(' | ').map((c) => (c === '^' || c === '<' ? '' : c.replace(/↵/g, ' '))).join('\t') : t);
+function Table({ rows, terms }) {
+  const g = tableCells(rows);
+  const span = (y, x) => {
+    let c = 1, r = 1;
+    while (g[y][x + c] === '<') c++;
+    while (g[y + r]?.[x] === '^') r++;
+    return { colSpan: c, rowSpan: r };
+  };
+  const head = g.length > 1 && g[0].every((c) => c.length <= 30);
+  return (
+    <div className="c-ltab"><table><tbody>
+      {g.map((r, y) => (
+        <tr key={y}>{r.map((c, x) => {
+          // 위·왼쪽에 합칠 칸이 없으면 빈 칸으로
+          if ((c === '^' && y) || (c === '<' && x)) return null;
+          const T = head && !y ? 'th' : 'td';
+          return <T key={x} {...span(y, x)} className={c.length > 24 ? 'w' : undefined}>{(c === '^' || c === '<' ? '' : c).split('↵').map((l, i) => <div key={i}><Highlight text={l} terms={terms} /></div>)}</T>;
+        })}</tr>
+      ))}
+    </tbody></table></div>
+  );
+}
+function LawText({ text, terms }) {
+  const out = [];
+  for (const t of text) {
+    const last = out[out.length - 1];
+    if (!t.startsWith('| ')) out.push(t);
+    else if (Array.isArray(last) && last[0].split(' | ').length === t.split(' | ').length) last.push(t);
+    else out.push([t]);
+  }
+  return out.map((t, i) => (Array.isArray(t) ? <Table key={i} rows={t} terms={terms} />
+    : <p key={i} className={paraClass(t)}><Highlight text={t} terms={terms} /></p>));
 }
 
 export default function LawView({ law, slug, q }) {
@@ -39,7 +76,7 @@ export default function LawView({ law, slug, q }) {
   };
 
   const copy = (a) => {
-    const txt = `${law.name} ${a.no}${a.title ? `(${a.title})` : ''}\n${a.text.join('\n')}`;
+    const txt = `${law.name} ${a.no}${a.title ? `(${a.title})` : ''}\n${a.text.map(rowText).join('\n')}`;
     addCopy(txt, 'art', `${law.short} ${a.no}`);
     navigator.clipboard?.writeText(txt).then(() => { setCopied(a.slug); setTimeout(() => setCopied(''), 1500); });
   };
@@ -97,7 +134,7 @@ export default function LawView({ law, slug, q }) {
                     <Highlight text={a.title} terms={terms} />
                     {a.note && <span className="note">{a.note}</span>}
                   </h3>
-                  {a.text.map((t, i) => <p key={i} className={paraClass(t)}><Highlight text={t} terms={terms} /></p>)}
+                  <LawText text={a.text} terms={terms} />
                 </article>
               </div>
             );

@@ -56,7 +56,7 @@ export default async function SearchPage({ searchParams }) {
   const notes = Object.fromEntries([...found.laws.map((h) => [h.key, h]), ...found.tips.map((t) => [t.key, { ...t, tip: true }])]);
   // 조문 안에서 검색어가 든 항·호 고르기 (아래의 다른 찾기 방법에서도 같은 모양으로 보여 줌)
   const pinArt = (a, text) => {
-    const words = keywords(text), parts = splitBody(a.body).map((p, i) => ({ ...p, i, n: words.filter((w) => norm(p.t).includes(w)).length })).filter((p) => usable(p.t));
+    const words = keywords(text), parts = splitBody(a.full ?? a.body).map((p, i) => ({ ...p, i, n: words.filter((w) => norm(p.t).includes(w)).length })).filter((p) => usable(p.t));
     const best = parts.sort((x, y) => y.n - x.n || x.i - y.i)[0];
     const key = best ? `${a.law}/${a.slug}#${best.i}` : `${a.law}/${a.slug}`;
     if (best) notes[key] = { at: best.at, t: snippet(best.t, words, 130) };

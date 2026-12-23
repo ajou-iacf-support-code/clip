@@ -22,6 +22,8 @@ if (!process.env.DATABASE_URL) {
 const makeSlug = (no) => String(no).replace(/제/g, '').replace(/조의/g, '-').replace(/조/g, '').trim();
 
 const schemaSql = await readFile(path.join(root, 'db', 'schema.sql'), 'utf8');
+// 별표·서식: 원본 파일의 표를 따로 정리해 둔 것 (조문을 바꾸거나 뒤에 덧붙임)
+const tables = JSON.parse(await readFile(path.join(root, 'content', 'lawtables.json'), 'utf8').catch(() => '{}'));
 const files = (await readdir(lawDir)).filter((f) => f.endsWith('.json')).sort();
 
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: true } });
@@ -53,7 +55,9 @@ try {
     await client.query('delete from articles where law_id = $1', [law.id]);
 
     // 조문을 한 번에 넣습니다 (조문이 많아도 빠르게)
-    const arts = law.articles;
+    const extra = new Map((tables[law.id] ?? []).map((a) => [a.slug, a]));
+    const arts = law.articles.map((a) => { const s = a.slug ?? makeSlug(a.no), x = extra.get(s); extra.delete(s); return x ?? a; });
+    arts.push(...extra.values());
     if (arts.length) {
       await client.query(
         `insert into articles (law_id, slug, no, title, chapter, body, note, sort_order)
@@ -63,7 +67,7 @@ try {
          arts.map((_, i) => i + 1)]
       );
     }
-    console.log(`${law.id} (${law.short}): 조문 ${law.articles.length}개 저장`);
+    console.log(`${law.id} (${law.short}): 조문 ${arts.length}개 저장`);
   }
 
   await client.query('commit');

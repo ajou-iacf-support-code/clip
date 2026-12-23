@@ -32,7 +32,7 @@ export async function previewLawAction({ pathname, filename }) {
   try {
     const r = await parseLawFile(await readBlob(pathname), filename);
     const existing = await findLawByName(r.meta.name);
-    const body = r.articles.filter((a) => a.slug !== 'addenda');
+    const body = r.articles.filter((a) => a.slug !== 'addenda' && !/^(annex|form)-/.test(a.slug));
     return {
       ok: true,
       meta: r.meta,

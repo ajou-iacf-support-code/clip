@@ -391,6 +391,35 @@ a.c-card{display:block}a.c-card:hover{border-color:var(--line2)}
 
 @media (max-width:359px){.c-hist svg{display:none}.c-hist{padding:0 6px}}
 
+/* CLIP 일머리 사전 (관리자) */
+.c-wbar{display:flex;gap:10px;margin:0 0 14px}
+.c-wbar input,.c-wform input:not([type=checkbox]){flex:0 0 auto;min-width:0;width:100%;height:42px;font-weight:400;box-sizing:border-box;padding:0 13px;border-radius:10px;border:1.5px solid var(--line2);background:var(--surface);color:var(--ink);font-size:14.5px}
+.c-wbar input{flex:1 1 0;width:auto}
+.c-uhead b{white-space:nowrap}
+.c-wbar input:focus,.c-wform input:focus{outline:none;border-color:var(--ac)}
+.c-wsave{height:42px;padding:0 20px;border:0;border-radius:10px;background:var(--ac);color:var(--surface);font-weight:700;font-size:14.5px;cursor:pointer;white-space:nowrap}
+.c-wsave:disabled{opacity:.6}
+.c-wmsg{margin:0 0 14px;padding:11px 16px;border-radius:12px;background:var(--soft);color:var(--ac);font-size:14px;font-weight:700}
+.c-wmsg span{display:block;margin-top:3px;font-weight:400;color:var(--warnfg)}.c-wmsg.err{background:var(--warnbg);color:var(--warnfg)}
+.c-wnew{margin-bottom:14px}
+.c-wrow{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1.1fr) 128px;gap:14px;align-items:center;padding:10px 20px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.c-wrow .n{color:var(--muted);font-size:13px}.c-wrow b{color:var(--ink)}.c-wrow .m{color:var(--text2)}
+.c-wrow em{font-style:normal;font-size:11.5px;color:var(--ac);background:var(--soft);border-radius:999px;padding:2px 8px;margin-left:8px;white-space:nowrap}
+.c-wrow .b{display:flex;gap:6px;justify-content:flex-end}.c-wrow .e:hover{border-color:var(--ac);color:var(--ac)}
+.c-whead{border-top:0;font-size:12.5px;color:var(--muted);padding-block:8px}
+.c-wgrp{margin:0;padding:12px 20px 8px;font-size:14px;color:var(--pink2);background:var(--surface2);border-top:1px solid var(--line)}
+.c-wform{display:grid;grid-template-columns:1fr 1.1fr 170px;gap:12px;padding:16px 20px;border-top:1px solid var(--line);background:var(--surface2)}
+.c-wnew .c-wform{border-top:0}
+.c-wform>label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--sub)}.c-wform small{font-weight:400;color:var(--muted)}
+.c-wfoot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.c-wfoot>span{display:flex;gap:8px}.c-wfoot button{height:36px;padding:0 16px;font-size:14px}
+.c-wchk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text2);cursor:pointer}.c-wchk input{width:17px;height:17px;accent-color:var(--ac)}
+@media (max-width:700px){
+  .c-wrow{grid-template-columns:28px minmax(0,1fr);gap:2px 8px;padding:12px 16px}.c-whead{display:none}
+  .c-wrow .m{grid-column:2}.c-wrow .b{grid-column:2;justify-content:flex-start;margin-top:6px}
+  .c-wform{grid-template-columns:1fr;padding:16px}.c-wgrp{padding-inline:16px}.c-uhead{gap:10px}
+}
+
 /* 업무팁 첨부 파일 */
 .c-fi{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;font-size:10px;font-weight:800;color:#fff;flex:none;letter-spacing:-.02em}
 .c-fi.hwp{background:#2F6FDE}.c-fi.pdf{background:#D93838}.c-fi.ppt{background:#E0702B}.c-fi.xls{background:#1F9D5A}.c-fi.doc{background:#3B5BA9}.c-fi.img{background:#8A56D6}.c-fi.etc{background:#6B7280}

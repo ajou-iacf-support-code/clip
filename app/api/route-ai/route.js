@@ -6,7 +6,7 @@ import { useOne, giveBack } from '@/lib/aiusage';
 import { aiErrorText } from '@/lib/aicall';
 import { isAdmin } from '@/lib/usersdb';
 import { buildRefs } from '@/lib/refs';
-import { savedRoute, makeRoute, dropRoute, routeKeys } from '@/lib/navi';
+import { savedRoute, makeRoute, dropRoute, routeKeys, cleanSkip, cleanAvoid } from '@/lib/navi';
 
 export const maxDuration = 60;
 
@@ -16,13 +16,14 @@ export async function POST(req) {
   const alt = body.alt === true;   // 두 번째 추천(다른 관점)
   if (!q) return Response.json({ error: '상황을 적어 주세요.' }, { status: 400 });
   try {
-    let route = await savedRoute(q, alt);
+    const skip = cleanSkip(body.skip), avoid = cleanAvoid(body.avoid);   // 버린 경로가 있으면 저장된 경로를 쓰지 않고 새로 짬
+    let route = skip.length || avoid.length ? null : await savedRoute(q, alt);
     if (!route) {
       const user = await currentUser().catch(() => null);
       if (!user) return Response.json({ error: 'login' }, { status: 401 });
       if (!aiEnabled()) return Response.json({ error: 'A.I. 추천은 준비 중이에요.' }, { status: 503 });
       if (await useOne(user.email) < 0) return Response.json({ error: '오늘 AI 사용 횟수를 모두 썼어요. 내일 다시 써 주세요.' }, { status: 429 });
-      try { route = await makeRoute(q, (p) => after(() => p), alt); } catch (e) {
+      try { route = await makeRoute(q, (p) => after(() => p), alt, { skip, avoid }); } catch (e) {
         console.error('경로 추천 실패', e?.message);
         await giveBack(user.email).catch(() => {}); // 실패하면 횟수를 돌려줌
         return Response.json({ error: aiErrorText(e) }, { status: 502 });

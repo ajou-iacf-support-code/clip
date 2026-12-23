@@ -7,11 +7,13 @@ import SaveHistory from '@/components/SaveHistory';
 import AiAnswer from '@/components/AiAnswer';
 import BackMark from '@/components/BackMark';
 import { looksLikeQuestion } from '@/lib/aiq';
-import { findArticles } from '@/lib/aisearch';
+import { findArticles, keywords } from '@/lib/aisearch';
+import { searchAll } from '@/lib/navimatch';
+import { splitBody, usable, snippet } from '@/lib/clause';
+import { indexFiles } from '@/lib/filetext';
 import { searchLaws } from '@/lib/laws';
 import { buildRefs } from '@/lib/refs';
 import { logSearch } from '@/lib/searchlog';
-import { searchTips } from '@/lib/tipsdb';
 import { currentUser } from '@/auth';
 import { findTips } from '@/content/tips';
 import { matchRoute } from '@/content/routes';
@@ -44,34 +46,46 @@ export default async function SearchPage({ searchParams }) {
 
   // 서로 기다릴 필요 없는 일은 한꺼번에 (검색 기록은 화면을 보낸 뒤에 남김)
   after(() => logSearch(query).catch(() => {}));
-  const [found, user, relTerms] = await Promise.all([
-    searchLaws(query, 5),
-    currentUser().catch(() => null),
+  const user = await currentUser().catch(() => null);
+  // 규정의 항·호, 공개 팁(+내 팁), 첨부 파일(로그인한 사람만)에서 한꺼번에 찾기
+  const [found, relTerms] = await Promise.all([
+    searchAll(query, { files: Boolean(user), email: user?.email }).catch((e) => { console.error('통합검색 실패', e?.message); return { laws: [], tips: [] }; }),
     relatedTerms(query).catch(() => [])
   ]);
-  let hits = found;
+  if (user) after(() => indexFiles(3));
+  const notes = Object.fromEntries([...found.laws.map((h) => [h.key, h]), ...found.tips.map((t) => [t.key, { ...t, tip: true }])]);
+  // 조문 안에서 검색어가 든 항·호 고르기 (아래의 다른 찾기 방법에서도 같은 모양으로 보여 줌)
+  const pinArt = (a, text) => {
+    const words = keywords(text), parts = splitBody(a.body).map((p, i) => ({ ...p, i, n: words.filter((w) => norm(p.t).includes(w)).length })).filter((p) => usable(p.t));
+    const best = parts.sort((x, y) => y.n - x.n || x.i - y.i)[0];
+    const key = best ? `${a.law}/${a.slug}#${best.i}` : `${a.law}/${a.slug}`;
+    if (best) notes[key] = { at: best.at, t: snippet(best.t, words, 130) };
+    return { key, t: notes[key]?.t || a.body.slice(0, 110) };
+  };
+  // "여비규정 16조"처럼 조문 번호로 찾은 경우
+  let hits = found.laws;
+  if (!hits.length) hits = (await searchLaws(query, 5)).map((a) => pinArt(a, query));
   let mapNotes = [];
   // 질문 문장처럼 모든 단어가 들어간 조문이 없으면, 핵심 단어로 관련 조문을 찾습니다
   // 규정에 없는 말(예: GPU)은 사전에서 연결해 둔 규정 용어로 바꿔 함께 찾습니다
   if (!hits.length) {
     const mapped = await expandWithMap(query).catch(() => ({ extra: [], notes: [] }));
     mapNotes = mapped.notes;
-    hits = (await findArticles([query, ...mapped.extra].join(' '), 5).catch(() => [])).map((a) => ({
-      law: a.law, short: a.short, slug: a.slug, no: a.no, title: a.title ?? '',
-      snippet: a.body.slice(0, 110) + (a.body.length > 110 ? '…' : '')
-    }));
+    const text = [query, ...mapped.extra].join(' ');
+    hits = (await findArticles(text, 5).catch(() => [])).map((a) => pinArt(a, text));
   }
-  const tipList = findTips(query, 4);
-  // my TIP: 공개 팁 + (로그인했다면) 내 팁
-  const userTips = await searchTips(query, user?.email, 4);
-  const keys = [...hits.map((h) => `${h.law}/${h.slug}`), ...userTips.map((t) => `utip:${t.id}`), ...tipList.map((t) => `tip:${t.id}`)];
-  const { items, byKey } = await buildRefs(keys, userTips);
+  // 실제로 올라온 팁과 첨부 파일이 먼저, 남는 자리에 예시 팁
+  const tipList = findTips(query, 4).slice(0, Math.max(0, 4 - found.tips.length));
+  const keys = [...hits.map((h) => h.key), ...found.tips.map((t) => t.key), ...tipList.map((t) => `tip:${t.id}`)];
+  const { items, byKey } = await buildRefs(keys, [], notes);
 
   // 요약: 지금은 찾은 조문과 팁을 발췌해 문장으로 보여 줍니다 (AI 요약은 나중에)
+  const lawSent = hits.slice(0, 3).map((h) => ({ text: `${byKey[h.key]?.title}: ${h.t}`, refs: [h.key] }));
+  const tipSent = found.tips.slice(0, 2).map((t) => ({ text: `${t.title}${t.t ? `: ${t.t}` : ''}`, refs: [t.key] }));
+  // 규정에는 딱 맞는 곳이 없고 팁·첨부 파일에만 있으면 그것부터
   const sentences = [
-    ...hits.slice(0, 3).map((h) => ({ text: `${byKey[`${h.law}/${h.slug}`]?.title}(${h.title}): ${h.snippet}`, refs: [`${h.law}/${h.slug}`] })),
-    ...userTips.slice(0, 1).map((t) => ({ text: `${t.title}: ${t.body.slice(0, 120)}`, refs: [`utip:${t.id}`] })),
-    ...tipList.slice(0, 2).map((t) => ({ text: t.body, refs: [`tip:${t.id}`] }))
+    ...(found.laws.length ? [...lawSent, ...tipSent] : [...tipSent, ...lawSent]),
+    ...tipList.slice(0, Math.max(0, 2 - found.tips.length)).map((t) => ({ text: t.body, refs: [`tip:${t.id}`] }))
   ];
 
   const route = matchRoute(query);
@@ -107,6 +121,7 @@ export default async function SearchPage({ searchParams }) {
           laws={lawItems}
           tips={tipItems}
           sentences={sentences}
+          loggedIn={Boolean(user)}
           narrow={{ route: route && { title: route.title, steps: route.checks.length }, terms: relTerms }}
         />
         </BackMark>

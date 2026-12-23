@@ -5,11 +5,12 @@ import { useRouter } from 'next/navigation';
 import { markBack } from '@/components/BackMark';
 
 // 통합 검색 결과: PC는 3단(근거 · 요약 · 업무팁), 휴대폰은 좌우로 미는 3쪽 화면
-export default function ResultView({ q, laws, tips, sentences, narrow }) {
+export default function ResultView({ q, laws, tips, sentences, narrow, loggedIn }) {
   const router = useRouter();
   const wrap = useRef(null), pager = useRef(null), mid = useRef(null);
   const [line, setLine] = useState(null);   // PC 연결선
   const [hl, setHl] = useState(null);       // 강조할 카드 key
+  const [move, setMove] = useState(null);   // PC: 화면 밖에 있던 카드를 번호 옆으로 옮긴 거리 { key, dy }
   const [page, setPage] = useState(1);      // 휴대폰: 0 근거, 1 요약, 2 업무팁
   const byKey = Object.fromEntries([...laws, ...tips].map((i) => [i.key, i]));
   const mobile = () => window.matchMedia('(max-width: 899px)').matches;
@@ -35,11 +36,20 @@ export default function ResultView({ q, laws, tips, sentences, narrow }) {
     const w = wrap.current.getBoundingClientRect(), c = card.getBoundingClientRect(),
       m = mid.current.getBoundingClientRect(), b = badgeEl.getBoundingClientRect();
     const left = byKey[key].group !== 'tip';
-    const x1 = (left ? c.right : c.left) - w.left, y1 = c.top + c.height / 2 - w.top;
+    // 카드가 화면에 가려져 있으면 번호 높이에 맞춰 화면 안으로 데려옵니다
+    const now = new DOMMatrixReadOnly(getComputedStyle(card).transform).m42;   // 아직 제자리로 돌아가는 중일 수 있음
+    const top = c.top - now, gap = 14, vh = window.innerHeight;
+    let dy = 0;
+    if (top < gap || top + c.height > vh - gap) {
+      const want = b.top + b.height / 2 - c.height / 2;
+      dy = Math.max(gap, Math.min(want, vh - gap - c.height)) - top;
+    }
+    setMove(dy ? { key, dy } : null);
+    const x1 = (left ? c.right : c.left) - w.left, y1 = top + dy + c.height / 2 - w.top;
     const x2 = (left ? m.left : m.right) - w.left, y2 = b.top + b.height / 2 - w.top;
     setLine({ x1, y1, x2, y2, left, label: byKey[key].badge, w: w.width, h: w.height });
   };
-  const hide = () => { setLine(null); if (!mobile()) setHl(null); };
+  const hide = () => { setLine(null); setMove(null); if (!mobile()) setHl(null); };
 
   // 휴대폰: 번호를 누르면 해당 쪽으로 넘어가 카드를 강조합니다
   // 번호·알파벳을 누르면: 연결된 화면이 있으면 그 화면으로, 없으면(휴대폰) 옆 칸으로
@@ -69,10 +79,11 @@ export default function ResultView({ q, laws, tips, sentences, narrow }) {
       <span className={`c-k ${it.group}`}>{it.kind}</span><span className={`c-cn ${it.group === 'tip' ? 'r' : 'l'}`}>{it.badge}</span>
       <b>{it.title}</b><p>{it.sub}</p>
     </>);
-    const cls = `c-card${hl === it.key ? ' hl' : ''}${it.kind === '자료' ? ' dash' : ''}`;
+    const at = move?.key === it.key ? { transform: `translateY(${move.dy}px)` } : undefined;
+    const cls = `c-card${at ? ' come' : ''}${hl === it.key ? ' hl' : ''}${it.kind === '자료' ? ' dash' : ''}`;
     return it.href
-      ? <Link key={it.key} href={it.href} className={cls} data-key={it.key}>{body}</Link>
-      : <div key={it.key} className={cls} data-key={it.key}>{body}</div>;
+      ? <Link key={it.key} href={it.href} className={cls} style={at} data-key={it.key}>{body}</Link>
+      : <div key={it.key} className={cls} style={at} data-key={it.key}>{body}</div>;
   };
 
   const labels = ['법령·규정', '요약', '업무팁'];
@@ -114,6 +125,7 @@ export default function ResultView({ q, laws, tips, sentences, narrow }) {
           <h3>업무팁 <em>{tips.length}건</em></h3>
           {tips.map((it) => card(it))}
           {!tips.length && <p className="c-none">관련 업무팁이 없습니다.</p>}
+          {!loggedIn && <p className="c-none">로그인하면 공개 팁의 첨부 파일에서도 찾아요.</p>}
         </section>
       </div>
 

@@ -40,7 +40,7 @@ a.c-card{display:block}a.c-card:hover{border-color:var(--line2)}
 .c-k.tip{background:color-mix(in srgb,var(--pink) 13%,transparent);color:var(--pink2)}
 .c-cn{position:absolute;top:11px;right:12px;width:21px;height:21px;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--c-on)}
 .c-cn.l{background:var(--c-wl)}.c-cn.r{background:var(--c-wr)}
-.c-card[data-key^="tip"]{--hc:var(--c-wr)}.c-card[data-key]:not([data-key^="tip"]){--hc:var(--c-wl)}
+.c-card[data-key]{--hc:var(--c-wl)}.c-card[data-key^="tip"],.c-card[data-key^="utip"],.c-card[data-key^="file"]{--hc:var(--c-wr)}
 
 /* 통합 검색 */
 .c-res{position:relative}
@@ -691,3 +691,12 @@ html:has(.c-backbar) [id^="a-"]{scroll-margin-top:64px}
   .c-opts .l{display:none}.c-opts .s{display:inline}.c-opts svg{width:18px;height:18px}
 }
 @media (max-width:345px){.c-opts button,.c-opts .bk{font-size:9.5px;letter-spacing:-.05em}}
+
+/* 통합검색: 번호에 마우스를 올리면 화면 밖의 근거 카드가 따라옴 */
+@media (min-width:900px){
+  .c-res .c-card{position:relative;transition:transform .22s ease-out,box-shadow .22s}
+  .c-res .c-card.come{z-index:6;box-shadow:0 12px 30px var(--shadow)}
+  .c-res .c-card.come.hl{box-shadow:0 0 0 3px color-mix(in srgb,var(--hc) 22%,transparent),0 12px 30px var(--shadow)}
+  .c-res .c-card.come.dash{background:var(--surface)}
+}
+@media (prefers-reduced-motion:reduce){.c-res .c-card{transition:none}}

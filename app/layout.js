@@ -2,7 +2,7 @@ import './globals.css';
 import './clip-ui.css';
 
 export const metadata = {
-  title: { default: 'CLIP · Compass for Laws, Institutional rules & Practice', template: '%s · CLIP' },
+  title: { default: '업무지원 플랫폼 CLIP', template: '%s · 업무지원 플랫폼 CLIP' },
   description: '업무에 필요한 법령, 교내규정, 실무 팁으로 가는 나침반'
 };
 

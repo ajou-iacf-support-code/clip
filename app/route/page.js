@@ -1,6 +1,7 @@
 import { after } from 'next/server';
 import Link from 'next/link';
 import TopBar from '@/components/TopBar';
+import NaviForm from '@/components/NaviForm';
 import NaviOptions from '@/components/NaviOptions';
 import { routes, matchRoute } from '@/content/routes';
 import { matchLaws } from '@/lib/navimatch';
@@ -53,11 +54,7 @@ export default async function RoutePage({ searchParams }) {
       <section className="c-wrap navi">
         <h2 className="c-h1">길찾기</h2>
         <p className="lead">상황을 출발지에 적으면, 점검할 순서를 거쳐 해결방안(도착)까지 안내합니다.</p>
-        <form className="c-q" action="/route">
-          <label htmlFor="navi-q">출발</label>
-          <input id="navi-q" name="q" defaultValue={query} placeholder="예: 출장 다녀와서 숙박비를 정산해야 한다" />
-          <button>경로 찾기</button>
-        </form>
+        <NaviForm q={query} />
         {query && <NaviOptions key={query} q={query} paths={found.paths} n={found.n} saved={saved}
           loggedIn={Boolean(user)} enabled={aiEnabled()} admin={Boolean(user && isAdmin(user.email))} />}
         {!query && (

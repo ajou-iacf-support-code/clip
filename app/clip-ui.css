@@ -657,3 +657,15 @@ html:has(.c-backbar) [id^="a-"]{scroll-margin-top:64px}
 @keyframes nodeIn{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){.c-node.now{animation:none}}
 @media (max-width:899px){.c-ask{margin-right:30px;padding:13px 14px}.c-ask>b{font-size:14.5px}.c-alts{grid-template-columns:1fr}.c-btns button{padding:9px 13px;font-size:13px}}
+
+/* 길찾기: 색인이 단계를 따라 내려오고, 되돌아가기 */
+.c-dxw{position:absolute;right:0;top:110px;bottom:24px;z-index:20;pointer-events:none}
+.c-dxw .c-dx{position:sticky;top:110px;right:auto;pointer-events:auto}
+.c-dxw .c-pn{max-height:calc(100vh - 130px)}
+.c-dxw .c-g:nth-child(2) .c-pn{max-height:calc(100vh - 225px)}
+.c-dxw .c-g:nth-child(3) .c-pn{max-height:calc(100vh - 320px)}
+.c-btns button.bk{border-color:transparent;background:none;color:var(--sub);padding-inline:10px}
+.c-btns button.bk:hover{color:var(--ac);border-color:transparent;text-decoration:underline}
+.c-ropt{scroll-margin-top:16px}.c-ropt:focus{outline:0}
+.c-node{scroll-margin:16px 0 24px}
+@media (max-width:899px){.c-dxw{top:300px}.c-dxw .c-dx{top:90px}}

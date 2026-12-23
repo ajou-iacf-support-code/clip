@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import NaviView from '@/components/NaviView';
 import { LawIcon, AiIcon } from '@/components/Icons';
 
@@ -50,10 +50,20 @@ export default function NaviOptions({ q, paths, n, saved, loggedIn, enabled, adm
     setHint(''); setMode(m); setView('ask');
   };
 
+  // 찾기가 끝나면 추천 선택 상자로 바로 이동
+  const box = useRef(null);
+  const show = () => requestAnimationFrame(() => { box.current?.focus({ preventScroll: true }); box.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  const reset = () => { setMode(has ? 'law' : 'ai'); setView('ask'); setHint(''); show(); };
+  useEffect(() => {
+    show();
+    window.addEventListener('clip:navi-ask', reset);
+    return () => window.removeEventListener('clip:navi-ask', reset);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const cnt = [n.law && `조문 ${n.law}`, n.tip && `공개 팁 ${n.tip}`, n.file && `첨부 파일 ${n.file}`].filter(Boolean).join(' · ');
   return (
     <>
-      <div className="c-ropt" role="group" aria-label="경로 옵션">
+      <div className="c-ropt" role="group" aria-label="경로 옵션" ref={box} tabIndex={-1}>
         <button type="button" className={`c-ro${mode === 'law' ? ' on' : ''}${has ? '' : ' off'}`} aria-pressed={mode === 'law'} onClick={() => pick('law')}>
           <b><LawIcon />법령·규정 추천</b><small>{has ? `맞는 근거: ${cnt}` : '맞는 규정이나 공개 팁이 없어요'}</small>
         </button>
@@ -79,11 +89,11 @@ export default function NaviOptions({ q, paths, n, saved, loggedIn, enabled, adm
         <div className="c-ask">
           <b>다른 경로를 골라 주세요</b>
           <Alts ids={others(mode)} getPath={getPath} onPick={start} />
-          <div className="c-btns"><button type="button" onClick={() => setView('ask')}>돌아가기</button></div>
+          <div className="c-btns"><button type="button" className="bk" onClick={() => setView('ask')}>← 이전 단계로</button></div>
         </div>
       )}
       {view === 'go' && <NaviView q={q} first={first} getPath={getPath} others={others} need={need} load={load}
-        onPath={(id) => setMode(isAi(id) ? 'ai' : 'law')} onReset={() => { setMode(has ? 'law' : 'ai'); setView('ask'); }} redo={admin ? redo : null} />}
+        onPath={(id) => setMode(isAi(id) ? 'ai' : 'law')} onReset={reset} onBack={() => { setView('ask'); show(); }} redo={admin ? redo : null} />}
     </>
   );
 }

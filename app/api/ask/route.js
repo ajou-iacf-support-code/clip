@@ -10,6 +10,7 @@ import { callGemini } from '@/lib/gemini';
 import { saveTurn } from '@/lib/aihist';
 import { pinAnswer } from '@/lib/cite';
 import { expandWithMap } from '@/lib/termmap';
+import { findLink } from '@/lib/asklink';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -49,8 +50,10 @@ export async function POST(req) {
   const t0 = Date.now();
   let arts, mapNote;
   try {
-    const mapped = await expandWithMap(question, { create: true, wait: 5000, keep: (p) => after(() => p) }).catch(() => ({ extra: [], notes: [] }));
-    arts = await askArticles(question, [question, ...history.slice(-2).map((t) => t.q), ...mapped.extra].join(' '), 16);
+    const [mapped, { link }] = await Promise.all([
+      expandWithMap(question, { create: true, wait: 5000, keep: (p) => after(() => p) }).catch(() => ({ extra: [], notes: [] })),
+      findLink(question).catch(() => ({ link: null }))]);
+    arts = await askArticles(question, [question, ...history.slice(-2).map((t) => t.q), ...mapped.extra, ...(link?.say.slice(0, 1) || [])].join(' '), 16, link?.arts);
     mapNote = mapped.notes.map((m) => `'${m.word}'은(는) 규정에서 ${m.terms.join(', ')}에 해당할 수 있음`).join('; ');
   } catch (e) {
     console.error('조문 찾기 실패', e?.message);

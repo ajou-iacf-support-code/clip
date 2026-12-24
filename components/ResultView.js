@@ -4,11 +4,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { markBack } from '@/components/BackMark';
 import { onCited } from '@/lib/cited';
+import AskBox from '@/components/AskBox';
 import { categoryOf } from '@/lib/lawkinds';
 import { FACETS, inScope, scopeName, fundOf, placeOf } from '@/lib/scope';
 
 // 통합 검색 결과: PC는 3단(근거 · 요약 · 업무팁), 휴대폰은 좌우로 미는 3쪽 화면
-export default function ResultView({ q, laws: found, tips, sentences, tipFirst, narrow, loggedIn }) {
+export default function ResultView({ q, laws: found, tips, sentences, tipFirst, narrow, loggedIn, linkKey }) {
   const router = useRouter();
   const wrap = useRef(null), pager = useRef(null), mid = useRef(null);
   const [line, setLine] = useState(null);   // PC 연결선
@@ -163,6 +164,7 @@ export default function ResultView({ q, laws: found, tips, sentences, tipFirst, 
             ))}
             {!tipFirst && tipSents}
             {!said.length && !sentences.length && <p className="c-sent">관련 근거를 찾지 못했습니다. 다른 말로 검색하거나 아래 메뉴로 좁혀 보세요.</p>}
+            {(said.length > 0 || sentences.length > 0) && <AskBox q={q} linkKey={linkKey} loggedIn={loggedIn} shown={said.map((x) => x.key)} />}
             <h5>검색 좁혀 보기</h5>
             <div className="c-nar">
               <Link href={`/route?q=${encodeURIComponent(q)}`} className="c-nb navi"><b>job NAVI.</b><span>{narrow.route ? `${narrow.route.title} · 점검 ${narrow.route.steps}단계` : '상황으로 길찾기'}</span></Link>

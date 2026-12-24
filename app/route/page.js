@@ -8,6 +8,7 @@ import { matchLaws } from '@/lib/navimatch';
 import { indexFiles } from '@/lib/filetext';
 import { buildRefs } from '@/lib/refs';
 import { savedRoute, routeKeys } from '@/lib/navi';
+import { findLink } from '@/lib/asklink';
 import { aiEnabled } from '@/lib/aikey';
 import { isAdmin } from '@/lib/usersdb';
 import { currentUser } from '@/auth';
@@ -20,7 +21,12 @@ export const maxDuration = 60;
 async function lawPaths(q, files) {
   const none = { paths: [], n: { law: 0, tip: 0, file: 0 } };
   const [auto, fixed] = await Promise.all([
-    matchLaws(q, { files }).catch((e) => { console.error('경로 찾기 실패', e?.message); return none; }),
+    matchLaws(q, { files }).then(async (r) => {
+      if (r.paths.length) return r;
+      // 맞는 규정이 없으면, 못 찾은 질문에서 찾아 둔 말로 한 번 더
+      const { link } = await findLink(q).catch(() => ({ link: null }));
+      return link?.say[0] ? matchLaws(link.say[0], { files }) : r;
+    }).catch((e) => { console.error('경로 찾기 실패', e?.message); return none; }),
     (async () => { const r = matchRoute(q); return r ? { route: r, items: (await buildRefs(routeKeys(r))).items } : null; })().catch(() => null)
   ]);
   const by = Object.fromEntries((auto.items || []).map((i) => [i.key, i]));

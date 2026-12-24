@@ -35,6 +35,7 @@ export default function UserChip() {
           {me.admin && <Link href="/admin">사용자 관리</Link>}
           {me.admin && <Link href="/admin/laws">규정 올리기</Link>}
           {me.admin && <Link href="/admin/words">일머리 사전</Link>}
+          {me.admin && <Link href="/admin/asks">못 찾은 질문</Link>}
           <form action={logoutAction}><button>로그아웃</button></form>
         </span>
       )}

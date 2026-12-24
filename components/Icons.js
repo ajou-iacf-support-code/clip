@@ -90,3 +90,11 @@ export const RetryIcon = () => (
 export const StartIcon = () => (
   <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8" /><path d="M5 10v10h14V10" /><path d="M10 20v-6h4v6" /></svg>
 );
+export const AskIcon = () => (
+  <svg viewBox="0 0 32 32" aria-hidden="true">
+    <circle cx="14" cy="14" r="9.5" fill="none" stroke="currentColor" strokeWidth="2.4" />
+    <path d="M21 21 L28 28" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    <path d="M11 11.6 a3.1 3.1 0 1 1 4.4 2.8 c-.9.5-1.3 1-1.3 1.9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    <circle cx="14.1" cy="19" r="1.3" fill="currentColor" />
+  </svg>
+);

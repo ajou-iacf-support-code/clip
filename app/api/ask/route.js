@@ -3,7 +3,7 @@
 // 응답 형식: 첫 줄은 근거 조문 목록 JSON, 그다음부터 답변 글자
 import { after } from 'next/server';
 import { currentUser } from '@/auth';
-import { findArticles } from '@/lib/aisearch';
+import { askArticles } from '@/lib/navimatch';
 import { useOne } from '@/lib/aiusage';
 import { aiProvider } from '@/lib/aikey';
 import { callGemini } from '@/lib/gemini';
@@ -20,7 +20,8 @@ const SYSTEM = `당신은 아주대학교 산학협력단 연구행정 담당자
 3. 조문에서 답을 찾을 수 없으면 "올라온 규정에서 근거를 찾지 못했어요."라고 말하고, 어떤 규정을 확인하면 좋을지만 짧게 안내하세요.
 4. 교내 규정과 법령이 함께 있으면 어느 쪽 기준인지 구분해 주세요. 금액·기한·비율은 조문 그대로 옮기세요.
 5. 한국어로 간결하게, 3~6문장 정도로 답하세요. 꼭 필요할 때만 목록을 쓰고, 강조는 **굵게**만 쓰세요.
-6. 답변 맨 끝에 줄을 바꿔 "<<추가질문>>" 다음에 이어서 물어볼 만한 짧은 질문 3개를 | 로 구분해 적으세요.`;
+6. 질문하는 사람은 대학(아주대학교) 소속입니다. 교내 규정에 기준이 있으면 먼저 알려 주세요. '정부출연기관' 조문은 '대학' 조문이 그 조를 준용하면 대학에도 적용된다고 그 조문과 함께 밝히고, 대학에 따로 정한 조문이 있으면 그 조문으로 답하세요.
+7. 답변 맨 끝에 줄을 바꿔 "<<추가질문>>" 다음에 이어서 물어볼 만한 짧은 질문 3개를 | 로 구분해 적으세요.`;
 
 const enc = new TextEncoder();
 const clean = (s, n) => String(s ?? '').slice(0, n);
@@ -47,7 +48,7 @@ export async function POST(req) {
   let arts, mapNote;
   try {
     const mapped = await expandWithMap(question, { create: true, wait: 5000, keep: (p) => after(() => p) }).catch(() => ({ extra: [], notes: [] }));
-    arts = await findArticles([question, ...history.slice(-2).map((t) => t.q), ...mapped.extra].join(' '), 16);
+    arts = await askArticles(question, [question, ...history.slice(-2).map((t) => t.q), ...mapped.extra].join(' '), 16);
     mapNote = mapped.notes.map((m) => `'${m.word}'은(는) 규정에서 ${m.terms.join(', ')}에 해당할 수 있음`).join('; ');
   } catch (e) {
     console.error('조문 찾기 실패', e?.message);

@@ -112,6 +112,9 @@ export default async function SearchPage({ searchParams }) {
           <button>찾기</button>
         </form>
         <BackMark q={query}>
+        {(found.fixed || []).map((f) => (
+          <p key={f.from} className="c-mapnote">&lsquo;{f.from}&rsquo;을(를) <b>{f.to}</b>(으)로 고쳐 찾았어요.</p>
+        ))}
         {mapNotes.map((m) => (
           <p key={m.word} className="c-mapnote">&lsquo;{m.word}&rsquo;은(는) 올라온 규정에 없는 말이라 <b>{m.terms.join(' · ')}</b>(으)로 바꿔 찾았어요.</p>
         ))}

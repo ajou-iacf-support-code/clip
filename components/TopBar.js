@@ -23,16 +23,16 @@ const SUB = [
 // 화면마다 본문 폭이 달라서, 위쪽 줄과 양옆 도구를 본문 폭에 맞춥니다
 const WIDTH = { search: 1280, navi: 1000, dict: 1000, ai: 1000, history: 1000, asked: 1000, tips: 1000, admin: 1000 };
 
-export default function TopBar({ on, q = '', w }) {
+// 위쪽 메뉴를 누르면 늘 빈 화면에서 새로 시작합니다 (검색하던 문장을 이어 가려면 검색 결과의 '검색 좁혀 보기'를 씀)
+export default function TopBar({ on, w }) {
   const width = w || WIDTH[on] || 1000;
-  const withQ = (href) => (q ? `${href}?q=${encodeURIComponent(q)}` : href);
   return (
     <>
       <div className="top c-top" style={{ maxWidth: width }}>
         <Link href="/" className="logo">CLIP</Link>
         <nav className="c-tabs" aria-label="메뉴">
           {TABS.map(([key, href, label]) => (
-            <Link key={key} href={withQ(href)} className={`c-tab t-${key}${on === key ? ' on' : ''}`}>{label}</Link>
+            <Link key={key} href={href} className={`c-tab t-${key}${on === key ? ' on' : ''}`}>{label}</Link>
           ))}
         </nav>
         <nav className="c-sub" aria-label="내 기록">

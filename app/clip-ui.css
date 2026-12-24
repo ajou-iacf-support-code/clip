@@ -410,6 +410,28 @@ a.c-card{display:block}a.c-card:hover{border-color:var(--line2)}
 
 @media (max-width:359px){.c-hist svg{display:none}.c-hist{padding:0 6px}}
 
+/* 부관리자 권한 */
+.c-prow{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.4fr) 128px}
+.c-ubadge.sub{background:color-mix(in srgb,var(--pink) 13%,transparent);color:var(--pink2)}
+.c-pnames{display:block;margin-top:2px;font-size:12.5px;color:var(--pink2);word-break:keep-all}
+.c-pbtns{display:flex;gap:6px;justify-content:flex-end}.c-pbtns .e:hover,.c-pbtns .e[aria-expanded=true]{border-color:var(--ac);color:var(--ac)}
+.c-ppanel{padding:16px 20px;background:var(--surface2);border-bottom:1px solid var(--line)}
+.c-ppanel p{margin:0 0 12px;font-size:14px;color:var(--text2)}
+.c-pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.c-pgrid label{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line2);border-radius:12px;background:var(--surface);cursor:pointer;word-break:keep-all}
+.c-pgrid label.on{border-color:var(--ac)}.c-pgrid input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--ac);flex:none}
+.c-pgrid b{display:block;font-size:14.5px;color:var(--ink)}.c-pgrid small{font-size:13px;color:var(--sub)}
+.c-pfoot{display:flex;gap:8px;align-items:center;margin-top:12px}.c-pfoot>span{flex:1;font-size:13px;color:var(--muted)}.c-pfoot button{height:36px;padding:0 16px;font-size:14px}
+.c-alog{margin-top:22px}.c-alog summary{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 20px;cursor:pointer;font-size:14.5px;color:var(--ink)}
+.c-alog summary span{font-size:12.5px;color:var(--muted)}
+.c-lgrow{display:grid;grid-template-columns:104px 110px minmax(0,1fr);gap:12px;padding:9px 20px;border-top:1px solid var(--line);font-size:13.5px;color:var(--text2);word-break:keep-all;overflow-wrap:anywhere}
+.c-lgrow time{color:var(--muted)}.c-lgrow b{color:var(--ink)}
+@media (max-width:700px){
+  .c-prow{grid-template-columns:1fr auto}.c-prow>.c-pbtns{grid-column:2;grid-row:1/4;flex-direction:column}
+  .c-ppanel{padding:16px}.c-pgrid{grid-template-columns:1fr}.c-pfoot{flex-wrap:wrap}.c-pfoot>span{flex:1 0 100%}
+  .c-lgrow{grid-template-columns:auto 1fr;gap:2px 10px;padding:10px 16px}.c-lgrow span{grid-column:1/-1}.c-alog summary{padding:14px 16px;flex-wrap:wrap}
+}
+
 /* CLIP 일머리 사전 (관리자) */
 .c-wbar{display:flex;gap:10px;margin:0 0 14px}
 .c-wbar input,.c-wform input:not([type=checkbox]){flex:0 0 auto;min-width:0;width:100%;height:42px;font-weight:400;box-sizing:border-box;padding:0 13px;border-radius:10px;border:1.5px solid var(--line2);background:var(--surface);color:var(--ink);font-size:14.5px}

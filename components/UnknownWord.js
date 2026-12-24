@@ -45,7 +45,7 @@ export default function UnknownWord({ word, onPick }) {
           </>}
         </> : <p className="c-unk-off">올라온 규정에서 관련된 용어를 찾지 못했어요.</p>}
         <p className="c-unk-note">※ AI가 연결한 결과라 틀릴 수 있어요. 한 번 연결한 단어는 저장되어 다음부터 바로 나옵니다.
-          {st.d.admin && <> · <button type="button" onClick={relink}>다시 연결 (관리자)</button></>}</p>
+          {st.d.admin && <> · <button type="button" onClick={relink}>다시 연결</button></>}</p>
       </>}
     </div>
   );

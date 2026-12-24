@@ -1,10 +1,10 @@
 'use server';
-// 규정 올리기 (관리자만)
+// 규정 올리기 (관리자와, 규정 올리기를 맡은 부관리자)
 import { revalidatePath } from 'next/cache';
 import { clearDict } from '@/lib/dict';
 import { clearRoutes } from '@/lib/navi';
 import { currentUser } from '@/auth';
-import { isAdmin } from '@/lib/usersdb';
+import { can, logAdmin } from '@/lib/usersdb';
 import { ownerKey, getBlob, delBlobs } from '@/lib/blobstore';
 import { parseLawFile } from '@/lib/lawparse';
 import { findLawByName, saveLaw, removeUploaded } from '@/lib/lawsdb';
@@ -12,7 +12,7 @@ import { MAX_LAW_SIZE, SCHOOL_KINDS, LAW_KINDS } from '@/lib/lawkinds';
 
 async function admin() {
   const u = await currentUser();
-  return u && isAdmin(u.email) ? u : null;
+  return u && (await can(u.email, 'laws')) ? u : null;
 }
 const okPath = (me, p) => new RegExp(`^laws/${ownerKey(me.email)}/[0-9a-zA-Z._-]+\\.(hwpx|pdf)$`).test(String(p || ''));
 
@@ -27,7 +27,7 @@ async function readBlob(pathname) {
 // 1단계: 올린 파일을 읽어서 미리보기
 export async function previewLawAction({ pathname, filename }) {
   const me = await admin();
-  if (!me) return { error: '관리자만 할 수 있어요.' };
+  if (!me) return { error: '이 일을 할 권한이 없어요.' };
   if (!okPath(me, pathname)) return { error: '올릴 수 없는 파일이에요.' };
   try {
     const r = await parseLawFile(await readBlob(pathname), filename);
@@ -52,7 +52,7 @@ export async function previewLawAction({ pathname, filename }) {
 // 2단계: 고친 값으로 저장 (파일은 서버에서 다시 읽습니다)
 export async function saveLawAction({ pathname, filename, size, kind, meta }) {
   const me = await admin();
-  if (!me) return { error: '관리자만 할 수 있어요.' };
+  if (!me) return { error: '이 일을 할 권한이 없어요.' };
   if (!okPath(me, pathname)) return { error: '올릴 수 없는 파일이에요.' };
   if (![...SCHOOL_KINDS, ...LAW_KINDS].includes(kind)) return { error: '종류를 골라 주세요.' };
   const clean = (v, n = 200) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -61,6 +61,7 @@ export async function saveLawAction({ pathname, filename, size, kind, meta }) {
   try {
     const r = await parseLawFile(await readBlob(pathname), filename);
     const res = await saveLaw({ meta: m, kind, articles: r.articles, file: { p: pathname, n: clean(filename, 150), s: Number(size) || 0 } });
+    await logAdmin(me.email, `규정 ${res.replaced ? '바꾸기' : '올리기'}: ${m.name}${m.enforced ? ` (시행 ${m.enforced})` : ''}`);
     await clearDict();
     await clearRoutes();
     revalidatePath('/', 'layout'); // 법령 원문·검색에 바로 반영
@@ -78,8 +79,11 @@ export async function discardLawUploadAction(pathname) {
 }
 
 export async function deleteLawAction(formData) {
-  if (!(await admin())) return;
-  await removeUploaded(String(formData.get('id') || ''));
+  const me = await admin();
+  if (!me) return;
+  const id = String(formData.get('id') || '');
+  await removeUploaded(id);
+  await logAdmin(me.email, `규정 삭제: ${String(formData.get('name') || id).slice(0, 120)}`);
   await clearDict();
   await clearRoutes();
   revalidatePath('/', 'layout');

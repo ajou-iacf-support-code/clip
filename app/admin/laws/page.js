@@ -5,7 +5,7 @@ import LawUploader from '@/components/LawUploader';
 import DeleteLaw from '@/components/DeleteLaw';
 import { LawIcon } from '@/components/Icons';
 import { currentUser } from '@/auth';
-import { isAdmin } from '@/lib/usersdb';
+import { can, permsOf } from '@/lib/usersdb';
 import { ownerKey } from '@/lib/blobstore';
 import { listUploaded } from '@/lib/lawsdb';
 import { ymd } from '@/lib/tipview';
@@ -17,7 +17,8 @@ export const dynamic = 'force-dynamic';
 export default async function AdminLawsPage() {
   const me = await currentUser();
   if (!me) redirect('/login?next=/admin/laws');
-  if (!isAdmin(me.email)) notFound();
+  if (!(await can(me.email, 'laws'))) notFound();
+  const perms = await permsOf(me.email);
 
   let list = [], dbErr = '';
   try { list = await listUploaded(); } catch (e) { dbErr = String(e?.message || e).slice(0, 200); }
@@ -26,7 +27,7 @@ export default async function AdminLawsPage() {
     <>
       <TopBar on="admin" />
       <section className="c-wrap tips">
-        <AdminTabs on="laws" />
+        <AdminTabs on="laws" perms={perms} />
         <h2 className="c-h2"><span className="ic"><LawIcon /></span>규정 올리기</h2>
         <p className="lead">한글(.hwpx) 또는 PDF 파일을 올리면 조문을 나눠서 미리 보여 드려요. 확인한 뒤 저장하세요.</p>
 

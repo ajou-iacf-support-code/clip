@@ -4,7 +4,7 @@ import { currentUser } from '@/auth';
 import { aiEnabled } from '@/lib/aikey';
 import { useOne, giveBack } from '@/lib/aiusage';
 import { aiErrorText } from '@/lib/aicall';
-import { isAdmin } from '@/lib/usersdb';
+import { can } from '@/lib/usersdb';
 import { buildRefs } from '@/lib/refs';
 import { savedRoute, makeRoute, dropRoute, routeKeys, cleanSkip, cleanAvoid } from '@/lib/navi';
 
@@ -41,7 +41,7 @@ export async function POST(req) {
 // 관리자: 저장된 경로 지우기 (다시 짜기)
 export async function DELETE(req) {
   const user = await currentUser().catch(() => null);
-  if (!user || !isAdmin(user.email)) return Response.json({ error: '관리자만 할 수 있어요.' }, { status: 403 });
+  if (!user || !(await can(user.email, 'ai'))) return Response.json({ error: '이 일을 할 권한이 없어요.' }, { status: 403 });
   const { q, alt } = await req.json().catch(() => ({}));
   await dropRoute(q, alt === true);
   return Response.json({ ok: true });

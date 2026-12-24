@@ -10,7 +10,7 @@ import { buildRefs } from '@/lib/refs';
 import { savedRoute, routeKeys } from '@/lib/navi';
 import { findLink } from '@/lib/asklink';
 import { aiEnabled } from '@/lib/aikey';
-import { isAdmin } from '@/lib/usersdb';
+import { can } from '@/lib/usersdb';
 import { currentUser } from '@/auth';
 
 export const metadata = { title: 'job NAVI. 길찾기' };
@@ -62,7 +62,7 @@ export default async function RoutePage({ searchParams }) {
         <p className="lead">상황을 출발지에 적으면, 점검할 순서를 거쳐 해결방안(도착)까지 안내합니다.</p>
         <NaviForm q={query} />
         {query && <NaviOptions key={query} q={query} paths={found.paths} n={found.n} saved={saved}
-          loggedIn={Boolean(user)} enabled={aiEnabled()} admin={Boolean(user && isAdmin(user.email))} />}
+          loggedIn={Boolean(user)} enabled={aiEnabled()} admin={Boolean(user && (await can(user.email, 'ai')))} />}
         {!query && (
           <div className="c-empty">
             <p>지금 상황을 적어 보세요. 정리해 둔 경로:</p>

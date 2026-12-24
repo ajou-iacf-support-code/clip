@@ -3,7 +3,7 @@ import { currentUser } from '@/auth';
 import { query } from '@/lib/db';
 import { aiEnabled } from '@/lib/aikey';
 import { useOne } from '@/lib/aiusage';
-import { isAdmin } from '@/lib/usersdb';
+import { can } from '@/lib/usersdb';
 import { aiErrorText } from '@/lib/aicall';
 import { getMaps, makeMap, mapArts, normWord } from '@/lib/termmap';
 
@@ -27,13 +27,13 @@ export async function POST(req) {
     }
   }
   const arts = await mapArts(m.terms);
-  return Response.json({ ...m, word, arts: arts.list, total: arts.total, admin: Boolean(user && isAdmin(user.email)) });
+  return Response.json({ ...m, word, arts: arts.list, total: arts.total, admin: Boolean(user && (await can(user.email, 'ai'))) });
 }
 
 // 관리자: 연결 결과 지우기 (다시 찾으면 새로 연결)
 export async function DELETE(req) {
   const user = await currentUser().catch(() => null);
-  if (!user || !isAdmin(user.email)) return Response.json({ error: '관리자만 지울 수 있어요.' }, { status: 403 });
+  if (!user || !(await can(user.email, 'ai'))) return Response.json({ error: '지울 권한이 없어요.' }, { status: 403 });
   const { word } = await req.json().catch(() => ({}));
   await query('delete from term_map where word = $1', [normWord(word)]).catch(() => {});
   return Response.json({ ok: true });

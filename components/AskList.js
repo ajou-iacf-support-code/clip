@@ -27,7 +27,7 @@ function Edit({ x, onDone, onCancel }) {
   );
 }
 
-export default function AskList({ list, stats }) {
+export default function AskList({ list, stats, laws }) {
   const router = useRouter();
   const [tab, setTab] = useState(() => (list.some(TABS[0][2]) ? 'check' : 'all'));
   const [edit, setEdit] = useState(0), [work, setWork] = useState(0);
@@ -75,7 +75,7 @@ export default function AskList({ list, stats }) {
                 <div className="bt">
                   {x.status === 'found' && <><button className="c-udel p" disabled={busy} onClick={() => st(x, 'ok', '확정했어요.')}>맞음 (확정)</button>{change(x)}{drop(x)}</>}
                   {x.status === 'wait' && <>{again(x)}{change(x)}{drop(x)}</>}
-                  {x.status === 'need' && <><Link href="/tips/new" className="c-udel p">업무팁 쓰기</Link><Link href="/admin/laws" className="c-udel e">규정 올리기</Link>{again(x)}{change(x)}{drop(x)}</>}
+                  {x.status === 'need' && <><Link href="/tips/new" className="c-udel p">업무팁 쓰기</Link>{laws && <Link href="/admin/laws" className="c-udel e">규정 올리기</Link>}{again(x)}{change(x)}{drop(x)}</>}
                   {x.status === 'ok' && <>{change(x)}<button className="c-udel" disabled={busy} onClick={() => st(x, 'found', '확인할 것으로 되돌렸어요.')}>되돌리기</button></>}
                 </div>
               )}

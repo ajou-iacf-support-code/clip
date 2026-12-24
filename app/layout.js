@@ -15,6 +15,10 @@ export default function RootLayout({ children }) {
   return (
     <html lang="ko" suppressHydrationWarning>
       <head>
+        {/* 주소줄 아이콘: 화면을 옮기거나 로그아웃해도 지워지지 않게 여기에 고정 (그림을 바꾸면 v 숫자를 올립니다) */}
+        <link rel="icon" href="/favicon.ico?v=3" sizes="48x48" type="image/x-icon" />
+        <link rel="icon" href="/icon.svg?v=3" sizes="any" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/apple-icon.png?v=3" sizes="180x180" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Archivo:wght@800;900&display=swap" rel="stylesheet" />

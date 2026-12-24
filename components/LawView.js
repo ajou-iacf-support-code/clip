@@ -1,6 +1,6 @@
 'use client';
 import { tableCells } from '@/lib/clause';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import BackBar from '@/components/BackBar';
 import Highlight from '@/components/Highlight';
@@ -72,6 +72,38 @@ export default function LawView({ law, slug, q, hits = [], match = 0 }) {
   const [filter, setFilter] = useState('');
   const [active, setActive] = useState(slug || '');
   const [copied, setCopied] = useState('');
+  // 왼쪽 목차가 가운데 조문을 따라감: 지금 읽는 조문을 목차에서 켜고, 그 자리가 보이게 목차를 굴림
+  const [seen, setSeen] = useState(slug || '');
+  const toc = useRef(null), hold = useRef(slug || '');   // hold: 방금 연(누른) 조문. 사람이 화면을 굴리면 풀림
+  useEffect(() => {
+    let raf = 0;
+    const look = () => {
+      raf = 0;
+      if (hold.current) { setSeen(hold.current); return; }
+      let cur = '';
+      for (const el of document.querySelectorAll('.arts .art')) { if (el.getBoundingClientRect().top > 140) break; cur = el.id.slice(2); }
+      setSeen(cur || law.articles[0]?.slug || '');
+    };
+    const onScroll = () => { raf ||= requestAnimationFrame(look); };
+    const free = (e) => { if (!toc.current?.contains(e.target)) { hold.current = ''; onScroll(); } };
+    const key = (e) => { if (/^(Arrow|Page|Home|End| )/.test(e.key) && e.target.tagName !== 'INPUT') free(e); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('wheel', free, { passive: true });
+    window.addEventListener('touchmove', free, { passive: true });
+    window.addEventListener('mousedown', free);
+    window.addEventListener('keydown', key);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll); window.removeEventListener('wheel', free); window.removeEventListener('touchmove', free);
+      window.removeEventListener('mousedown', free); window.removeEventListener('keydown', key);
+    };
+  }, [law]);
+  useEffect(() => {
+    const box = toc.current, b = box?.querySelector('button.on');
+    if (!b) return;
+    const y = b.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    if (y < 70 || y + b.offsetHeight > box.clientHeight - 20) box.scrollTop += y - box.clientHeight / 2 + b.offsetHeight / 2;
+  }, [seen]);
   const terms = (q || '').split(/\s+/).filter(Boolean);
 
   // 연 조문을 '최근 본 조문'에 남기기
@@ -89,7 +121,7 @@ export default function LawView({ law, slug, q, hits = [], match = 0 }) {
   }, [slug]);
 
   const jump = (s) => {
-    setActive(s);
+    setActive(s); setSeen(s); hold.current = s;
     const el = document.getElementById('a-' + s);
     if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
     history.replaceState(null, '', `/laws/${law.id}/${s}`);
@@ -129,14 +161,14 @@ export default function LawView({ law, slug, q, hits = [], match = 0 }) {
         </div>
       )}
       <div className="lawbody">
-        <aside className="toc">
+        <aside className="toc" ref={toc}>
           <input value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="조문 찾기" placeholder="이 법령에서 찾기" />
           {law.articles.filter((a) => !fn || norm(a.no + a.title + a.text.join('')).includes(fn)).map((a) => {
             const head = a.chapter && a.chapter !== tocChap ? (tocChap = a.chapter) : null;
             return (
               <div key={a.slug}>
                 {head && <div className="ch">{head}</div>}
-                <button className={active === a.slug ? 'on' : ''} onClick={() => jump(a.slug)}>{a.no} {a.title}{a.note ? ` (${a.note.replace(' 조문', '')})` : ''}</button>
+                <button className={seen === a.slug ? 'on' : ''} aria-current={seen === a.slug ? 'location' : undefined} onClick={() => jump(a.slug)}>{a.no} {a.title}{a.note ? ` (${a.note.replace(' 조문', '')})` : ''}</button>
               </div>
             );
           })}

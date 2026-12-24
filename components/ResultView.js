@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { markBack } from '@/components/BackMark';
 import { onCited } from '@/lib/cited';
 import { categoryOf } from '@/lib/lawkinds';
-import { FACETS, inScope, scopeName } from '@/lib/scope';
+import { FACETS, inScope, scopeName, fundOf, placeOf } from '@/lib/scope';
 
 // 통합 검색 결과: PC는 3단(근거 · 요약 · 업무팁), 휴대폰은 좌우로 미는 3쪽 화면
 export default function ResultView({ q, laws: found, tips, sentences, tipFirst, narrow, loggedIn }) {
@@ -20,7 +20,9 @@ export default function ResultView({ q, laws: found, tips, sentences, tipFirst, 
   useEffect(() => { setCited([]); return onCited(q, setCited); }, [q]);
   const ai = cited.map((c) => {
     const had = found.find((x) => x.key === c.key), rule = categoryOf(c.kind) === '학교';
-    return { ...(had || { key: c.key, group: rule ? 'rule' : 'law', kind: rule ? '교내 규정' : '법령', badge: '', label: 'A.I. 근거', title: `${c.short} ${c.no}${c.at ? ` ${c.at}` : ''}`, sub: `${c.title ? `(${c.title}) ` : ''}${c.t}`, href: `/laws/${c.law}/${c.slug}` }), ai: true };
+    // 항·호 표시는 AI 요약의 조문 번호와 같게
+    const own = { key: c.key, group: rule ? 'rule' : 'law', kind: rule ? '교내 규정' : '법령', badge: '', fund: fundOf(c.short), place: placeOf(`${c.title} ${c.t}`), src: rule ? 'rule' : 'law', t: c.t, title: `${c.short} ${c.no}${c.at ? ` ${c.at}` : ''}`, sub: `${c.title ? `(${c.title}) ` : ''}${c.t}`, href: `/laws/${c.law}/${c.slug}` };
+    return { ...own, ...(had ? { ...had, title: own.title, sub: own.sub, t: own.t } : {}), ai: true };
   });
   // 갈래(교내연구비·교외연구비, 국내·국외, 교내 규정·법령)로 좁히기: 처음에는 골고루, 고르면 그 갈래만
   const facets = FACETS.map((f) => ({ ...f, vals: f.vals.map(([v, name]) => ({ v, name, n: found.filter((x) => inScope(x, f.key, v)).length })) })).filter((f) => f.vals.every((x) => x.n));
@@ -33,15 +35,17 @@ export default function ResultView({ q, laws: found, tips, sentences, tipFirst, 
   const aiShown = picked.length ? ai.filter(fits) : ai;
   const shown = picked.length ? (more ? pool : pool.slice(0, 8)) : more ? rest : pool;
   const hidden = (picked.length ? pool.length : rest.length) - shown.length;
-  const laws = [...aiShown, ...shown];
+  const list = [...aiShown, ...shown];
   const choose = (f, v) => { setMore(false); setHl(null); setPick((p) => ({ ...p, [f]: p[f] === v ? '' : v })); };
   // 요약 문장: 보이는 카드에서. 교내·교외 기준이 섞여 있으면 어느 연구비 기준인지 앞에 적음
-  const lead = laws.filter((x) => x.badge).filter((x, i, a) => a.findIndex((y) => y.key === x.key) === i);
-  const first = []; for (const f of facets) for (const { v } of f.vals) { const x = lead.find((y) => inScope(y, f.key, v)); if (x && !first.includes(x) && f.key !== 'src') first.push(x); }
-  const said = [...new Set([lead[0], ...first, ...lead])].filter(Boolean).slice(0, Math.max(3, Math.min(5, first.length + 1)));
+  const first = []; for (const f of facets) for (const { v } of f.vals) { const x = list.find((y) => inScope(y, f.key, v)); if (x && !first.includes(x) && f.key !== 'src') first.push(x); }
+  const top = [...new Set([...aiShown.slice(0, 4), list[0], ...first, ...list])].filter(Boolean).slice(0, Math.max(3, Math.min(5, aiShown.length + first.length)));
+  // 왼쪽 카드는 요약에 나온 순서 그대로 놓고, 번호도 그 순서로 매김 (요약의 1번 = 왼쪽 첫 카드)
+  const laws = [...top, ...list.filter((x) => !top.includes(x))].map((x, i) => ({ ...x, badge: String(i + 1), label: `${x.group === 'rule' ? '규정' : '법령'} ${i + 1}` }));
+  const said = laws.slice(0, top.length);
   const mixed = new Set(said.map((x) => x.fund).filter(Boolean)).size > 1, mixedP = facets.some((f) => f.key === 'place');
   const tagOf = (x) => [mixed && x.fund && scopeName('fund', x.fund), mixedP && x.place?.length === 1 && scopeName('place', x.place[0])].filter(Boolean).join(' · ');
-  const byKey = Object.fromEntries([...ai, ...found, ...tips].map((i) => [i.key, i]));
+  const byKey = Object.fromEntries([...laws, ...tips].map((i) => [i.key, i]));
   const mobile = () => window.matchMedia('(max-width: 899px)').matches;
 
   // 휴대폰에서는 가운데(요약) 화면부터 보여 줍니다

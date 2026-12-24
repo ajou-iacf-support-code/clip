@@ -41,6 +41,12 @@ export const citedOf = (text, sources) => {
   return list.length ? list : sources.slice(0, 4);
 };
 
+// 근거로 짚은 항이 하나뿐인 조문은 항까지 적음 (왼쪽 카드의 조문 번호와 같게)
+const withPins = (sources, pins) => (pins?.length ? sources.map((s) => {
+  const at = [...new Set(pins.filter((p) => p.law === s.law && p.slug === s.slug).map((p) => p.at).filter(Boolean))];
+  return at.length === 1 ? { ...s, no: `${s.no} ${at[0]}` } : s;
+}) : sources);
+
 export default function AiAnswer({ q = '', loggedIn, enabled, auto = false, standalone = false, initialTurns = null }) {
   // initialTurns: 지난 질문에서 '이어서 묻기'로 온 경우 그 대화를 먼저 보여 줌
   const [turns, setTurns] = useState(() => (initialTurns || []).map((t) => ({ q: t.q, raw: t.a, sources: t.sources || [], status: 'done' })));   // { q, raw, sources, status: 'wait'|'stream'|'done'|'error', error }
@@ -143,7 +149,7 @@ export default function AiAnswer({ q = '', loggedIn, enabled, auto = false, stan
     if (t.status === 'wait' || (t.status === 'stream' && (!t.raw.trim() || t.raw.startsWith('<<')))) return <p className="ai-wait"><span className="ai-dot" />관련 조문을 찾아 답을 쓰는 중…</p>;
     if (t.status === 'error') return <p className="ai-err">{t.error}</p>;
     const { text } = splitFollow(t.raw);
-    return <div className="ai-ans"><Rich text={text} sources={t.sources} />{t.status === 'stream' && <span className="ai-caret" />}</div>;
+    return <div className="ai-ans"><Rich text={text} sources={withPins(t.sources, t.pins)} />{t.status === 'stream' && <span className="ai-caret" />}</div>;
   };
 
   return (
@@ -156,7 +162,7 @@ export default function AiAnswer({ q = '', loggedIn, enabled, auto = false, stan
             <AnswerBody t={first} />
             {first.status === 'done' && first.sources.length > 0 && (
               <div className="ai-src"><div className="ai-l">근거 조문 (누르면 원문으로 이동)</div>
-                <div className="ai-chips">{citedOf(splitFollow(first.raw).text, first.sources).map((s) => (
+                <div className="ai-chips">{citedOf(splitFollow(first.raw).text, withPins(first.sources, first.pins)).map((s) => (
                   <Link key={s.n} href={`/laws/${s.law}/${s.slug}`}>{s.short} {s.no}{s.title && <em>{s.title}</em>}</Link>))}</div></div>
             )}
             <div className="ai-warn">※ AI 답은 틀릴 수 있어요. 근거 조문 원문을 꼭 확인하세요.</div>
@@ -178,7 +184,7 @@ export default function AiAnswer({ q = '', loggedIn, enabled, auto = false, stan
               <div className="ai-q"><span>{t.q}</span></div>
               <div className="ai-a"><div className="ai-bub"><AnswerBody t={t} />
                 {t.status === 'done' && standalone && t.sources.length > 0 && (
-                  <div className="ai-chips sm">{citedOf(splitFollow(t.raw).text, t.sources).map((s) => (
+                  <div className="ai-chips sm">{citedOf(splitFollow(t.raw).text, withPins(t.sources, t.pins)).map((s) => (
                     <Link key={s.n} href={`/laws/${s.law}/${s.slug}`}>{s.short} {s.no}</Link>))}</div>
                 )}</div></div>
             </div>

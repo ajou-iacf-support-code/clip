@@ -3,16 +3,45 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { markBack } from '@/components/BackMark';
+import { onCited } from '@/lib/cited';
+import { categoryOf } from '@/lib/lawkinds';
+import { FACETS, inScope, scopeName } from '@/lib/scope';
 
 // 통합 검색 결과: PC는 3단(근거 · 요약 · 업무팁), 휴대폰은 좌우로 미는 3쪽 화면
-export default function ResultView({ q, laws, tips, sentences, narrow, loggedIn }) {
+export default function ResultView({ q, laws: found, tips, sentences, tipFirst, narrow, loggedIn }) {
   const router = useRouter();
   const wrap = useRef(null), pager = useRef(null), mid = useRef(null);
   const [line, setLine] = useState(null);   // PC 연결선
   const [hl, setHl] = useState(null);       // 강조할 카드 key
   const [move, setMove] = useState(null);   // PC: 화면 밖에 있던 카드를 번호 옆으로 옮긴 거리 { key, dy }
   const [page, setPage] = useState(1);      // 휴대폰: 0 근거, 1 요약, 2 업무팁
-  const byKey = Object.fromEntries([...laws, ...tips].map((i) => [i.key, i]));
+  // AI 요약이 근거로 든 조문을 맨 위로 (이미 있는 카드는 옮기고, 없던 조문은 더함)
+  const [cited, setCited] = useState([]);
+  useEffect(() => { setCited([]); return onCited(q, setCited); }, [q]);
+  const ai = cited.map((c) => {
+    const had = found.find((x) => x.key === c.key), rule = categoryOf(c.kind) === '학교';
+    return { ...(had || { key: c.key, group: rule ? 'rule' : 'law', kind: rule ? '교내 규정' : '법령', badge: '', label: 'A.I. 근거', title: `${c.short} ${c.no}${c.at ? ` ${c.at}` : ''}`, sub: `${c.title ? `(${c.title}) ` : ''}${c.t}`, href: `/laws/${c.law}/${c.slug}` }), ai: true };
+  });
+  // 갈래(교내연구비·교외연구비, 국내·국외, 교내 규정·법령)로 좁히기: 처음에는 골고루, 고르면 그 갈래만
+  const facets = FACETS.map((f) => ({ ...f, vals: f.vals.map(([v, name]) => ({ v, name, n: found.filter((x) => inScope(x, f.key, v)).length })) })).filter((f) => f.vals.every((x) => x.n));
+  const [pick, setPick] = useState(() => { const o = {}; for (const f of facets) { const h = f.vals.filter((x) => q.includes(x.name)); if (h.length === 1) o[f.key] = h[0].v; } return o; });
+  const [more, setMore] = useState(false);
+  const picked = Object.entries(pick).filter(([, v]) => v);
+  const fits = (x) => picked.every(([f, v]) => inScope(x, f, v));
+  const rest = found.filter((x) => !ai.some((c) => c.key === x.key));
+  const pool = picked.length ? rest.filter(fits) : rest.filter((x) => x.front !== false);
+  const aiShown = picked.length ? ai.filter(fits) : ai;
+  const shown = picked.length ? (more ? pool : pool.slice(0, 8)) : more ? rest : pool;
+  const hidden = (picked.length ? pool.length : rest.length) - shown.length;
+  const laws = [...aiShown, ...shown];
+  const choose = (f, v) => { setMore(false); setHl(null); setPick((p) => ({ ...p, [f]: p[f] === v ? '' : v })); };
+  // 요약 문장: 보이는 카드에서. 교내·교외 기준이 섞여 있으면 어느 연구비 기준인지 앞에 적음
+  const lead = laws.filter((x) => x.badge).filter((x, i, a) => a.findIndex((y) => y.key === x.key) === i);
+  const first = []; for (const f of facets) for (const { v } of f.vals) { const x = lead.find((y) => inScope(y, f.key, v)); if (x && !first.includes(x) && f.key !== 'src') first.push(x); }
+  const said = [...new Set([lead[0], ...first, ...lead])].filter(Boolean).slice(0, Math.max(3, Math.min(5, first.length + 1)));
+  const mixed = new Set(said.map((x) => x.fund).filter(Boolean)).size > 1, mixedP = facets.some((f) => f.key === 'place');
+  const tagOf = (x) => [mixed && x.fund && scopeName('fund', x.fund), mixedP && x.place?.length === 1 && scopeName('place', x.place[0])].filter(Boolean).join(' · ');
+  const byKey = Object.fromEntries([...ai, ...found, ...tips].map((i) => [i.key, i]));
   const mobile = () => window.matchMedia('(max-width: 899px)').matches;
 
   // 휴대폰에서는 가운데(요약) 화면부터 보여 줍니다
@@ -76,18 +105,34 @@ export default function ResultView({ q, laws, tips, sentences, narrow, loggedIn 
 
   const card = (it) => {
     const body = (<>
-      <span className={`c-k ${it.group}`}>{it.kind}</span><span className={`c-cn ${it.group === 'tip' ? 'r' : 'l'}`}>{it.badge}</span>
+      <span className={`c-k ${it.group}`}>{it.kind}</span>{it.ai && <span className="c-k aic">A.I. 근거</span>}{it.fund && facets.some((f) => f.key === 'fund') && <span className="c-k fund">{scopeName('fund', it.fund)}</span>}{it.m >= 90 && <span className="c-mt">정합성 {it.m}%</span>}{it.badge && <span className={`c-cn ${it.group === 'tip' ? 'r' : 'l'}`}>{it.badge}</span>}
       <b>{it.title}</b><p>{it.sub}</p>
     </>);
     const at = move?.key === it.key ? { transform: `translateY(${move.dy}px)` } : undefined;
-    const cls = `c-card${at ? ' come' : ''}${hl === it.key ? ' hl' : ''}${it.kind === '자료' ? ' dash' : ''}`;
+    const cls = `c-card${at ? ' come' : ''}${hl === it.key ? ' hl' : ''}${it.kind === '자료' ? ' dash' : ''}${it.ai ? ' aicard' : ''}`;
     return it.href
       ? <Link key={it.key} href={it.href} className={cls} style={at} data-key={it.key}>{body}</Link>
       : <div key={it.key} className={cls} style={at} data-key={it.key}>{body}</div>;
   };
 
+  const tipSents = sentences.map((s, i) => <p key={`t${i}`} className="c-sent">{s.text}{s.refs.map((k) => badge(k))}</p>);
   const labels = ['법령·규정', '요약', '업무팁'];
   return (
+    <>
+    {facets.length > 0 && (
+      <div className="c-facet" role="group" aria-label="검색 결과 좁히기">
+        <b>어떤 기준을 찾으세요?</b>
+        <button type="button" className={picked.length ? '' : 'on'} aria-pressed={!picked.length} onClick={() => { setPick({}); setMore(false); }}>모두 <i>{found.length}</i></button>
+        {facets.map((f) => (
+          <span key={f.key} className="grp">
+            {f.vals.map((x) => {
+              const on = pick[f.key] === x.v, n = found.filter((y) => inScope(y, f.key, x.v) && picked.every(([k, v]) => k === f.key || inScope(y, k, v))).length;
+              return <button key={x.v} type="button" className={on ? 'on' : ''} aria-pressed={on} disabled={!n && !on} onClick={() => choose(f.key, x.v)}>{x.name} <i>{n}</i></button>;
+            })}
+          </span>
+        ))}
+      </div>
+    )}
     <div className="c-res" ref={wrap}>
       <div className="c-plab" aria-hidden="true">
         {labels.map((l, i) => <button key={l} className={page === i ? 'on' : ''} onClick={() => go(i)}>{i === 0 && page === 1 ? '← ' : ''}{l}{i === 2 && page === 1 ? ' →' : ''}</button>)}
@@ -98,6 +143,7 @@ export default function ResultView({ q, laws, tips, sentences, narrow, loggedIn 
         <section className="c-col">
           <h3>법령·규정 <em>근거 {laws.length}건</em></h3>
           {laws.map((it) => card(it))}
+          {(hidden > 0 || more) && <button type="button" className="c-more" onClick={() => setMore(!more)}>{more ? '접기' : `${hidden}건 더 보기`}</button>}
           {!laws.length && <p className="c-none">맞는 조문이 없습니다.</p>}
         </section>
 
@@ -107,10 +153,12 @@ export default function ResultView({ q, laws, tips, sentences, narrow, loggedIn 
             <div className="c-mhd">검색어 <em>{q}</em></div>
             <h2>&ldquo;{q}&rdquo; 관련 요약</h2>
             <p className="c-hint">번호·알파벳을 누르면 근거 화면으로 갑니다 (PC는 마우스를 올리면 근거를 가리킵니다)</p>
-            {sentences.map((s, i) => (
-              <p key={i} className="c-sent">{s.text}{s.refs.map((k) => badge(k))}</p>
+            {tipFirst && tipSents}
+            {said.map((x) => (
+              <p key={x.key} className="c-sent">{tagOf(x) && <em className="c-stag">{tagOf(x)}</em>}{x.title}: {x.t}{badge(x.key)}</p>
             ))}
-            {!sentences.length && <p className="c-sent">관련 근거를 찾지 못했습니다. 다른 말로 검색하거나 아래 메뉴로 좁혀 보세요.</p>}
+            {!tipFirst && tipSents}
+            {!said.length && !sentences.length && <p className="c-sent">관련 근거를 찾지 못했습니다. 다른 말로 검색하거나 아래 메뉴로 좁혀 보세요.</p>}
             <h5>검색 좁혀 보기</h5>
             <div className="c-nar">
               <Link href={`/route?q=${encodeURIComponent(q)}`} className="c-nb navi"><b>job NAVI.</b><span>{narrow.route ? `${narrow.route.title} · 점검 ${narrow.route.steps}단계` : '상황으로 길찾기'}</span></Link>
@@ -147,5 +195,6 @@ export default function ResultView({ q, laws, tips, sentences, narrow, loggedIn 
         </svg>
       )}
     </div>
+    </>
   );
 }

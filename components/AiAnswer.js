@@ -3,6 +3,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
 import { looksLikeQuestion } from '@/lib/aiq';
+import { tellCited } from '@/lib/cited';
 
 // 답변 글에서 [3] → 근거 조문 칩, **굵게** → 굵은 글자
 export function Rich({ text, sources }) {
@@ -26,7 +27,8 @@ export function Rich({ text, sources }) {
   ));
 }
 
-export const splitFollow = (raw) => {
+export const splitFollow = (all) => {
+  const raw = all.split('<<근거>>')[0].replace(/<<?근?거?>?$/, '');
   const i = raw.indexOf('<<추가질문>>');
   if (i < 0) return { text: raw.replace(/<<?추?가?질?문?>?>?$/, ''), follow: [] };
   return { text: raw.slice(0, i).trim(), follow: raw.slice(i + 8).split('|').map((x) => x.trim()).filter(Boolean).slice(0, 3) };
@@ -86,11 +88,20 @@ export default function AiAnswer({ q = '', loggedIn, enabled, auto = false, stan
       const bad = raw.indexOf('<<오류>>');
       if (bad >= 0) patch({ status: 'error', error: raw.slice(bad + 6).trim() || 'AI 답변을 받지 못했어요.' });
       else if (!raw.trim()) patch({ status: 'error', error: 'AI 답변을 받지 못했어요. 다시 시도해 주세요.' });
-      else patch({ raw, status: 'done' });
+      else {
+        const [text, tail] = raw.split('<<근거>>');
+        let pins = [];
+        try { pins = tail ? JSON.parse(tail) : []; } catch { /* 덜 온 경우 */ }
+        patch({ raw: text, pins, status: 'done' });
+      }
     } catch {
       patch({ status: 'error', error: '연결이 끊겼어요. 다시 시도해 주세요.' });
     }
   };
+
+  // 첫 답이 근거로 든 항·호를 아래 결과의 왼쪽 카드에 알려 줍니다
+  const pins = !standalone && turns[0]?.status === 'done' ? turns[0].pins : null;
+  useEffect(() => { if (pins?.length) tellCited(q, pins); }, [pins, q]);
 
   // 받은 답은 이 탭에 저장해 두고, 근거를 보고 돌아왔을 때 다시 묻지 않고 보여 줍니다 (횟수 절약)
   const cacheKey = `clip:ai:${standalone ? 'ai' : 's'}:${initialTurns?.length ? `from${initialTurns[0].id}` : q}`;

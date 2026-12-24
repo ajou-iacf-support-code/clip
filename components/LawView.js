@@ -16,8 +16,20 @@ function paraClass(t) {
 
 // 표 줄('| 칸 | 칸 |')을 표로 (^ 위 칸과 합침, < 왼쪽 칸과 합침)
 const rowText = (t) => (t.startsWith('| ') ? t.replace(/^\| | \|$/g, '').split(' | ').map((c) => (c === '^' || c === '<' ? '' : c.replace(/↵/g, ' '))).join('\t') : t);
-function Table({ rows, terms }) {
+// 검색에서 찾은 내용(hits)에 형광펜 표시. 첫 번째 것에는 정합성을 적어 둠
+const flat = (s) => String(s).replace(/[\s↵/·›]+/g, '');
+function Hit({ on, first, match, children }) {
+  if (!on) return children;
+  return <span className="c-hit" data-first={first || undefined}>{first && match > 0 && <em className="c-hitm">정합성 {match}%</em>}{children}</span>;
+}
+function Table({ rows, terms, hits = [], match }) {
   const g = tableCells(rows);
+  const hf = hits.map(flat);
+  // 짧은 줄은 줄 전체를, 긴 칸은 맞은 문장만 표시
+  const full = g.map((r) => [...r]);
+  full.forEach((r, y) => r.forEach((c, x) => { if (c === '^') r[x] = (y && full[y - 1][x]) || ''; else if (c === '<') r[x] = ''; }));
+  const rowHit = full.map((r) => (r.join('').length <= 240 ? hf.findIndex((h) => r.filter(Boolean).length > 1 && r.filter(Boolean).every((c) => h.includes(flat(c)))) : -1));
+  const lineHit = (y, l, c) => (c.length > 25 && full[y].join('').length > 240 && flat(l).length >= 6 ? hf.findIndex((h) => h.includes(flat(l))) : -1);
   const span = (y, x) => {
     let c = 1, r = 1;
     while (g[y][x + c] === '<') c++;
@@ -32,13 +44,19 @@ function Table({ rows, terms }) {
           // 위·왼쪽에 합칠 칸이 없으면 빈 칸으로
           if ((c === '^' && y) || (c === '<' && x)) return null;
           const T = head && !y ? 'th' : 'td';
-          return <T key={x} {...span(y, x)} className={c.length > 24 ? 'w' : undefined}>{(c === '^' || c === '<' ? '' : c).split('↵').map((l, i) => <div key={i}><Highlight text={l} terms={terms} /></div>)}</T>;
+          return <T key={x} {...span(y, x)} className={c.length > 24 ? 'w' : undefined}>{(c === '^' || c === '<' ? '' : c).split('↵').map((l, i) => { const h = rowHit[y] >= 0 ? rowHit[y] : lineHit(y, l, c); return <div key={i}><Hit on={h >= 0 && l} first={h === 0 && (rowHit[y] < 0 || (!x && !i))} match={match}><Highlight text={l} terms={terms} /></Hit></div>; })}</T>;
         })}</tr>
       ))}
     </tbody></table></div>
   );
 }
-function LawText({ text, terms }) {
+function Para({ t, terms, hits, match }) {
+  const k = hits.findIndex((h) => t.includes(h));
+  if (k < 0) return <Highlight text={t} terms={terms} />;
+  const at = t.indexOf(hits[k]), end = at + hits[k].length;
+  return <>{at > 0 && <Para t={t.slice(0, at)} terms={terms} hits={hits.filter((_, i) => i !== k)} match={0} />}<Hit on first={k === 0} match={match}><Highlight text={t.slice(at, end)} terms={terms} /></Hit>{end < t.length && <Highlight text={t.slice(end)} terms={terms} />}</>;
+}
+function LawText({ text, terms, hits = [], match }) {
   const out = [];
   for (const t of text) {
     const last = out[out.length - 1];
@@ -46,11 +64,11 @@ function LawText({ text, terms }) {
     else if (Array.isArray(last) && last[0].split(' | ').length === t.split(' | ').length) last.push(t);
     else out.push([t]);
   }
-  return out.map((t, i) => (Array.isArray(t) ? <Table key={i} rows={t} terms={terms} />
-    : <p key={i} className={paraClass(t)}><Highlight text={t} terms={terms} /></p>));
+  return out.map((t, i) => (Array.isArray(t) ? <Table key={i} rows={t} terms={terms} hits={hits} match={match} />
+    : <p key={i} className={paraClass(t)}><Para t={t} terms={terms} hits={hits} match={match} /></p>));
 }
 
-export default function LawView({ law, slug, q }) {
+export default function LawView({ law, slug, q, hits = [], match = 0 }) {
   const [filter, setFilter] = useState('');
   const [active, setActive] = useState(slug || '');
   const [copied, setCopied] = useState('');
@@ -65,7 +83,9 @@ export default function LawView({ law, slug, q }) {
   useEffect(() => {
     if (!slug) return;
     const el = document.getElementById('a-' + slug);
-    if (el) el.scrollIntoView({ block: 'start' });
+    // 표시한 곳이 있으면 그 줄이 화면 가운데 오게
+    const mark = el?.querySelector('[data-first]') || el?.querySelector('.c-hit');
+    if (mark) mark.scrollIntoView({ block: 'center' }); else if (el) el.scrollIntoView({ block: 'start' });
   }, [slug]);
 
   const jump = (s) => {
@@ -134,7 +154,7 @@ export default function LawView({ law, slug, q }) {
                     <Highlight text={a.title} terms={terms} />
                     {a.note && <span className="note">{a.note}</span>}
                   </h3>
-                  <LawText text={a.text} terms={terms} />
+                  <LawText text={a.text} terms={terms} hits={a.slug === slug ? hits : []} match={match} />
                 </article>
               </div>
             );

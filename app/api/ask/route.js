@@ -1,6 +1,6 @@
 // AI에게 묻기: 관련 조문을 찾아 AI(Gemini 또는 Claude)에게 보내고, 답을 글자 단위로 흘려보냅니다.
 // GEMINI_API_KEY 가 있으면 Gemini, 없으면 ANTHROPIC_API_KEY 로 Claude 를 씁니다.
-// 응답 형식: 첫 줄은 근거 조문 목록 JSON, 그다음부터 답변 글자
+// 응답 형식: 첫 줄은 근거 조문 목록 JSON, 그다음부터 답변 글자, 맨 끝에 <<근거>>와 짚은 항·호 JSON
 import { after } from 'next/server';
 import { currentUser } from '@/auth';
 import { askArticles } from '@/lib/navimatch';
@@ -8,6 +8,7 @@ import { useOne } from '@/lib/aiusage';
 import { aiProvider } from '@/lib/aikey';
 import { callGemini } from '@/lib/gemini';
 import { saveTurn } from '@/lib/aihist';
+import { pinAnswer } from '@/lib/cite';
 import { expandWithMap } from '@/lib/termmap';
 
 export const runtime = 'nodejs';
@@ -21,7 +22,8 @@ const SYSTEM = `당신은 아주대학교 산학협력단 연구행정 담당자
 4. 교내 규정과 법령이 함께 있으면 어느 쪽 기준인지 구분해 주세요. 금액·기한·비율은 조문 그대로 옮기세요.
 5. 한국어로 간결하게, 3~6문장 정도로 답하세요. 꼭 필요할 때만 목록을 쓰고, 강조는 **굵게**만 쓰세요.
 6. 질문하는 사람은 대학(아주대학교) 소속입니다. 교내 규정에 기준이 있으면 먼저 알려 주세요. '정부출연기관' 조문은 '대학' 조문이 그 조를 준용하면 대학에도 적용된다고 그 조문과 함께 밝히고, 대학에 따로 정한 조문이 있으면 그 조문으로 답하세요.
-7. 답변 맨 끝에 줄을 바꿔 "<<추가질문>>" 다음에 이어서 물어볼 만한 짧은 질문 3개를 | 로 구분해 적으세요.`;
+7. 교내연구비와 교외연구비, 국내와 국외처럼 적용 대상에 따라 기준이 다르면 반드시 나눠서 각각 답하세요. 질문에 대상이 적혀 있지 않으면 한쪽만 답하지 말고, 한쪽 기준만 <조문>에 있으면 다른 쪽은 확인하지 못했다고 밝히세요. '직접구매 할 수 있다(○○원 미만)'는 그 금액 이상이면 중앙구매 대상이라는 뜻입니다.
+8. 답변 맨 끝에 줄을 바꿔 "<<추가질문>>" 다음에 이어서 물어볼 만한 짧은 질문 3개를 | 로 구분해 적으세요.`;
 
 const enc = new TextEncoder();
 const clean = (s, n) => String(s ?? '').slice(0, n);
@@ -100,6 +102,8 @@ export async function POST(req) {
         }
         if (!full.trim()) cut();
       } catch { cut(); }
+      // 답이 끝나면, 근거로 든 조문의 항·호를 찾아 덧붙임 (통합검색의 왼쪽 카드에 씀)
+      if (full.trim()) { try { const pins = pinAnswer(full, arts); if (pins.length) send(`<<근거>>${JSON.stringify(pins)}`); } catch (e) { console.error('근거 짚기 실패', e?.message); } }
       // Vercel 로그에서 어디가 느린지 볼 수 있게 남김
       console.log(`AI 답변 시간(ms) ${opened.model || provider}: 조문 찾기 ${t1 - t0}, 첫 글자까지 ${first ? first - t1 : '-'}, 전체 ${Date.now() - t0}`);
       // 답이 끝까지 왔으면 지난 질문에 저장 (저장이 실패해도 답은 그대로 보여 줌)

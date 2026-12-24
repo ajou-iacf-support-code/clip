@@ -80,7 +80,7 @@ export default async function SearchPage({ searchParams }) {
   const { items, byKey } = await buildRefs(keys, [], notes);
 
   // 요약: 지금은 찾은 조문과 팁을 발췌해 문장으로 보여 줍니다 (AI 요약은 나중에)
-  const lawSent = hits.slice(0, 3).map((h) => ({ text: `${byKey[h.key]?.title}: ${h.t}`, refs: [h.key] }));
+  const lawSent = hits.filter((h) => h.front !== false).slice(0, 3).map((h) => ({ text: `${byKey[h.key]?.title}: ${h.t}`, refs: [h.key] }));
   const tipSent = found.tips.slice(0, 2).map((t) => ({ text: `${t.title}${t.t ? `: ${t.t}` : ''}`, refs: [t.key] }));
   // 규정에는 딱 맞는 곳이 없고 팁·첨부 파일에만 있으면 그것부터
   const sentences = [
@@ -93,6 +93,7 @@ export default async function SearchPage({ searchParams }) {
 
   // '찾아본 업무'에 남길 내용: 검색어 · 요약 · 관련 조문 · 관련 업무팁
   const lawItems = items.filter((i) => i.group !== 'tip');
+  const tail = sentences.filter((x) => !lawSent.includes(x)); // 팁에서 뽑은 문장
   const tipItems = items.filter((i) => i.group === 'tip');
   const summary = sentences.slice(0, 2).map((x) => x.text).join(' ');
   const entry = {
@@ -123,7 +124,8 @@ export default async function SearchPage({ searchParams }) {
           q={query}
           laws={lawItems}
           tips={tipItems}
-          sentences={sentences}
+          sentences={tail}
+          tipFirst={!found.laws.length}
           loggedIn={Boolean(user)}
           narrow={{ route: route && { title: route.title, steps: route.checks.length }, terms: relTerms }}
         />

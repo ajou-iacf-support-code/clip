@@ -33,7 +33,7 @@ export default async function LoginPage({ searchParams }) {
             <button className="c-gbtn"><GoogleIcon />아주대 구글 계정으로 로그인</button>
           </form>
           <Link href="/join" className="c-joinbox"><b>아직 등록하지 않았나요? 등록 신청 →</b><small>아주대 계정(@ajou.ac.kr)만 신청할 수 있어요.</small></Link>
-          <div className="c-login-note">관리자가 등록한 아주대 계정(@ajou.ac.kr)만 로그인할 수 있습니다.<br />이름과 이메일 주소만 사용하며, 비밀번호는 CLIP에 저장되지 않습니다.</div>
+          <div className="c-login-note" style={{ wordBreak: 'keep-all', textWrap: 'balance' }}>관리자가 계정을 등록한 후 로그인할 수 있습니다.<br />이름과 이메일 주소만 사용하며, 비밀번호는 CLIP에 저장되지 않습니다.</div>
           <div className="c-login-list"><b>로그인하면</b>💡 my TIP: 나만의 업무팁 쓰기·공개<br />👥 다른 사람이 공개한 업무팁 모아보기<br />🔎 내 팁이 통합검색 결과에 함께 나오기</div>
           <div className="c-login-note">로그인 없이도 검색·조문 보기는 그대로 쓸 수 있어요.</div>
         </div>

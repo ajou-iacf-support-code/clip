@@ -6,6 +6,7 @@ import { can, logAdmin } from '@/lib/usersdb';
 import { clearDict } from '@/lib/dict';
 import { clearRoutes } from '@/lib/navi';
 import { checkSite, compareRule, applyRule, skipRule } from '@/lib/rulesite';
+import { checkLaws, compareLaw, applyLaw } from '@/lib/lawsite';
 
 const NO = { error: '이 일을 할 권한이 없어요.' };
 async function admin() {
@@ -35,4 +36,15 @@ export const skipAction = async (sid, on) => run(async (me) => {
   await clearRoutes();
   revalidatePath('/', 'layout');
   return { name };
+});
+
+// ── 법령 ──
+export const checkLawAction = async () => run(async () => ({ total: await checkLaws() }));
+export const compareLawAction = async (id) => run(() => compareLaw(id));
+export const applyLawAction = async (id) => run(async (me) => {
+  const r = await applyLaw(id);
+  await logAdmin(me.email, `법령 최신화 반영: ${r.name} (시행 ${r.enforced})`);
+  await clearRoutes();
+  revalidatePath('/', 'layout');
+  return { name: r.name, warn: r.warn };
 });

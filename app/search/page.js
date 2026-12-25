@@ -19,6 +19,7 @@ import { matchRoute } from '@/content/routes';
 import { relatedTerms } from '@/lib/dict';
 import { expandWithMap } from '@/lib/termmap';
 import { findLink, searchLinked, collect, learn, touch } from '@/lib/asklink';
+import PickLog from '@/components/PickLog';
 import LearnNote from '@/components/LearnNote';
 
 
@@ -112,6 +113,7 @@ export default async function SearchPage({ searchParams }) {
     <>
       <TopBar on="search" q={query} />
       <SaveHistory entry={entry} />
+      <PickLog q={query} />
       <section className="c-wrap wide">
         <form className="sbar c-sbar" action="/search">
           <SearchInput name="q" defaultValue={query} aria-label="검색어" placeholder="규정·업무 검색" />

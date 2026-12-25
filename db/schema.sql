@@ -31,3 +31,4 @@ create index if not exists articles_law_order on articles (law_id, sort_order);
 alter table laws add column if not exists category text;   -- 학교 / 법령
 alter table laws add column if not exists revision text;   -- 제정 / 일부개정 / 전부개정 …
 alter table laws add column if not exists file jsonb;      -- 올린 원본 파일 {p: 보관 경로, n: 이름, s: 크기}
+alter table laws add column if not exists src jsonb;       -- 규정 사이트에서 반영한 규정 {sid, date, number}

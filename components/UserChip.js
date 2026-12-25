@@ -25,7 +25,7 @@ export default function UserChip() {
   return (
     <span className="c-mewrap" ref={box}>
       <button className="c-uchip" onClick={() => setOpen(!open)} aria-expanded={open} title={me.name}>
-        <i>{me.name.slice(0, 1)}{me.joins > 0 && <b className="c-dot" aria-label={`등록 신청 ${me.joins}건`} />}</i><span><em>{me.name}</em><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5L5 7l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+        <i>{me.name.slice(0, 1)}{(me.joins > 0 || me.rules > 0) && <b className="c-dot" aria-label={[me.joins > 0 && `등록 신청 ${me.joins}건`, me.rules > 0 && `바뀐 규정 ${me.rules}건`].filter(Boolean).join(', ')} />}</i><span><em>{me.name}</em><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5L5 7l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
       </button>
       {open && (
         <span className="c-memenu">
@@ -34,6 +34,7 @@ export default function UserChip() {
           <Link href="/tips">내 팁 보기</Link>
           {me.perms?.includes('users') && <Link href="/admin">사용자 관리{me.joins > 0 && <b className="c-cnt">신청 {me.joins}</b>}</Link>}
           {me.perms?.includes('laws') && <Link href="/admin/laws">규정 올리기</Link>}
+          {me.perms?.includes('rules') && <Link href="/admin/rules">규정 최신화{me.rules > 0 && <b className="c-cnt">바뀜 {me.rules}</b>}</Link>}
           {me.perms?.includes('words') && <Link href="/admin/words">일머리 사전</Link>}
           {me.perms?.includes('asks') && <Link href="/admin/asks">못 찾은 질문</Link>}
           <form action={logoutAction}><button>로그아웃</button></form>

@@ -21,6 +21,9 @@ if (!process.env.DATABASE_URL) {
 // '제9조' -> '9', '제11조의2' -> '11-2' 형태의 주소 값
 const makeSlug = (no) => String(no).replace(/제/g, '').replace(/조의/g, '-').replace(/조/g, '').trim();
 
+// CLIP에서 뺀 규정 (예전에 넣어 둔 것을 DB에서도 지움)
+const GONE = ['s-d5e31240', 's-e57a6e9a'];
+
 const schemaSql = await readFile(path.join(root, 'db', 'schema.sql'), 'utf8');
 // 별표·서식: 원본 파일의 표를 따로 정리해 둔 것 (조문을 바꾸거나 뒤에 덧붙임)
 const tables = JSON.parse(await readFile(path.join(root, 'content', 'lawtables.json'), 'utf8').catch(() => '{}'));
@@ -69,6 +72,9 @@ try {
     }
     console.log(`${law.id} (${law.short}): 조문 ${arts.length}개 저장`);
   }
+
+  // CLIP에서 뺀 규정: 의료원 직제규정, 예전 복무규칙(지금은 「교직원 복무규칙」)
+  await client.query("delete from laws where id = any($1) and coalesce(source_file, '') not like 'upload:%'", [GONE]);
 
   await client.query('commit');
   console.log('완료');

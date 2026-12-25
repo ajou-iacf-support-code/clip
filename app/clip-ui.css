@@ -802,3 +802,32 @@ html:has(.c-backbar) [id^="a-"]{scroll-margin-top:64px}
 .c-aedit label b{display:block;color:var(--ink)}.c-aedit label input{flex:none;width:17px;height:17px;margin-top:2px;accent-color:var(--ac)}
 .c-aedit .ft{display:flex;justify-content:flex-end;gap:8px}
 @media (max-width:700px){.c-arow{padding:14px 16px}.c-arow .bt{max-width:none;justify-content:flex-start}}
+
+/* 등록 신청 */
+.c-joinlk{margin-left:4px;padding:0 6px;flex:none;font-size:13.5px;font-weight:700;color:var(--ac);white-space:nowrap}.c-joinlk:hover{text-decoration:underline}
+.home-user{display:flex;align-items:center;gap:8px}
+/* 위쪽 메뉴는 자리가 좁아 첫 화면에만 보임 (로그인 화면에도 같은 안내가 있음) */
+.top .c-joinlk{display:none}
+.c-joinbox{display:block;margin-top:12px;padding:12px 14px;border:1.5px dashed var(--line2);border-radius:12px;color:var(--ac);font-size:14.5px}.c-joinbox:hover{border-color:var(--ac)}
+.c-joinbox b,.c-joinbox small{display:block}.c-joinbox small{margin-top:2px;font-size:12.5px;color:var(--text2)}
+.c-login-card.join{max-width:480px}.c-login-card.join>p{font-size:18px;font-weight:800;color:var(--ink)}
+.c-join{display:grid;gap:14px;text-align:left}.c-join .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.c-join label>span:first-child:not(.em){display:block;margin-bottom:6px;font-size:13.5px;font-weight:700;color:var(--ink)}.c-join label small{font-weight:400;color:var(--muted)}
+.c-join input:not([type=checkbox]){width:100%;box-sizing:border-box;height:44px;padding:0 13px;border:1.5px solid var(--line2);border-radius:11px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px}
+.c-join input:focus{outline:2px solid var(--ac);outline-offset:1px}.c-join input[aria-invalid]{border-color:var(--warnfg)}
+.c-join .em{display:flex;align-items:stretch}.c-join .em input:not([type=checkbox]){flex:1;min-width:0;border-radius:11px 0 0 11px}
+.c-join .em i{display:flex;align-items:center;padding:0 14px;border:1.5px solid var(--line2);border-left:0;border-radius:0 11px 11px 0;background:var(--soft);color:var(--ac);font-style:normal;font-weight:700;font-size:15px}
+.c-join-only{padding:12px 14px;border-radius:12px;background:var(--soft);font-size:13.5px;line-height:1.6;color:var(--text2)}.c-join-only b{display:block;font-size:14.5px;color:var(--ac)}
+.c-join .hp{position:absolute!important;left:-9999px;width:1px!important;height:1px!important}
+.c-join .ag{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.c-join .ag input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--ac)}
+.c-join .ag>span{margin:0;font-size:14px;color:var(--ink);line-height:1.5}.c-join .ag small{display:block;margin-top:3px;font-size:12.5px;line-height:1.55;color:var(--text2);word-break:keep-all}
+.c-join .c-login-err,.c-join .c-login-note{margin:0}.c-join .c-login-note{text-align:center}.c-join .c-login-note a{color:var(--ac);font-weight:700;text-decoration:underline}
+.c-jbtn{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;height:48px;border:0;border-radius:12px;background:var(--ac);color:var(--surface);font-size:16px;font-weight:800;cursor:pointer}.c-jbtn:disabled{opacity:.6}
+.c-join-ok b{font-size:20px;color:var(--ink)}.c-join-ok p{margin:8px 0 20px;font-size:14.5px;line-height:1.7;color:var(--text2);word-break:keep-all}.c-join-ok small{display:block;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.c-uchip i{position:relative}.c-dot{position:absolute;top:-2px;right:-2px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:var(--pink);border:2px solid var(--surface)}
+.c-memenu .c-cnt{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--pink);color:#fff;font-size:11.5px;font-weight:700}
+.c-joins{margin-bottom:18px;border-color:var(--ac)}.c-joins .c-wmsg{margin:12px 20px}.c-joins .c-wmsg a{font-weight:700;text-decoration:underline}
+.c-jrow{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--line)}
+.c-jrow b{font-size:15px;color:var(--ink)}.c-jrow em{font-style:normal;font-size:14px;color:var(--text2)}.c-jrow p{margin:3px 0 0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.c-jrow>span{display:flex;gap:7px;flex:none}.c-jrow button{height:36px;padding:0 16px;font-size:14px}
+@media (max-width:480px){.c-join .two{grid-template-columns:1fr}.c-jrow{padding:14px 16px}.c-login-card.join{padding:28px 20px}}

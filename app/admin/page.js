@@ -1,11 +1,13 @@
 import { notFound, redirect } from 'next/navigation';
 import TopBar from '@/components/TopBar';
 import AddUserForm from '@/components/AddUserForm';
+import JoinList from '@/components/JoinList';
 import UserRow from '@/components/UserRow';
 import AdminTabs from '@/components/AdminTabs';
 import { PeopleIcon } from '@/components/Icons';
 import { currentUser } from '@/auth';
 import { isAdmin, permsOf, can, adminEmails, listUsers, adminLog } from '@/lib/usersdb';
+import { listJoins } from '@/lib/joins';
 import { ymd } from '@/lib/tipview';
 
 export const metadata = { title: '사용자 관리' };
@@ -20,8 +22,8 @@ export default async function AdminPage() {
   if (!(await can(me.email, 'users'))) notFound();
   const boss = isAdmin(me.email), perms = await permsOf(me.email);
 
-  let users = [], log = [], dbErr = '';
-  try { [users, log] = await Promise.all([listUsers(), boss ? adminLog() : []]); } catch (e) { dbErr = String(e?.message || e).slice(0, 200); }
+  let users = [], log = [], joins = [], dbErr = '';
+  try { [users, log, joins] = await Promise.all([listUsers(), boss ? adminLog() : [], listJoins()]); } catch (e) { dbErr = String(e?.message || e).slice(0, 200); }
 
   return (
     <>
@@ -31,6 +33,7 @@ export default async function AdminPage() {
         <h2 className="c-h2"><span className="ic"><PeopleIcon /></span>사용자 관리</h2>
         <p className="lead">여기에 등록한 아주대 계정만 CLIP에 로그인할 수 있어요. 목록에서 지우면 바로 로그인이 풀립니다.</p>
 
+        <JoinList list={joins.map((x) => ({ ...x, when: ymdhm(x.at) }))} />
         <AddUserForm />
 
         {dbErr && <div className="c-login-err">목록을 불러오지 못했어요. (원인: {dbErr})</div>}

@@ -5,7 +5,7 @@ import { HomeIcon, NaviIcon, DictIcon, AiIcon } from '@/components/Icons';
 import { KEYS, load, save, addCopy } from '@/lib/clipstore';
 
 // 넓은 PC 화면에서 본문 양옆에 따라다니는 도구
-// 왼쪽: 바로가기 · 목차 / 오른쪽: 최근 본 조문 · 메모장 · 보기 설정
+// 왼쪽: 바로가기 · 목차 / 오른쪽: 최근 본 조문 · 보기 설정
 const RAIL = 190, GAP = 20;
 const SCALES = [1, 1.1, 1.2];
 const COPY_KINDS = [
@@ -62,7 +62,6 @@ export default function SideRails({ w = 1000 }) {
   const [toc, setToc] = useState([]);
   const [cur, setCur] = useState(-1);
   const [arts, setArts] = useState([]);
-  const [memo, setMemo] = useState('');
   const [copies, setCopies] = useState({ sum: [], art: [], link: [] });
   const [pop, setPop] = useState('');
   const [again, setAgain] = useState(-1);
@@ -87,14 +86,13 @@ export default function SideRails({ w = 1000 }) {
     return () => window.removeEventListener('resize', check);
   }, [w, scale]);
 
-  // 최근 본 조문 · 메모
+  // 최근 본 조문 · 복사 모음
   useEffect(() => {
     const read = () => {
       setArts(load(KEYS.arts, []));
       setCopies(load(KEYS.copies, { sum: [], art: [], link: [] }));
     };
     read();
-    setMemo(load(KEYS.memo, ''));
     window.addEventListener('clip:store', read);
     window.addEventListener('storage', read);
     return () => {
@@ -213,15 +211,6 @@ export default function SideRails({ w = 1000 }) {
           {arts.map((a) => (
             <Link key={a.href} href={a.href} className="c-rc">{a.name} <u>{a.no}</u></Link>
           ))}
-        </div>
-        <div className="c-tool">
-          <h5>메모장</h5>
-          <textarea
-            className="c-memo"
-            value={memo}
-            placeholder="잠깐 적어 둘 내용 (이 브라우저에 저장)"
-            onChange={(e) => { setMemo(e.target.value); save(KEYS.memo, e.target.value); }}
-          />
         </div>
         <div className="c-tool">
           <h5>보기 설정</h5>

@@ -1,5 +1,6 @@
 import './globals.css';
 import './clip-ui.css';
+import SessionGuard from '@/components/SessionGuard';
 
 export const metadata = {
   title: { default: '업무지원 플랫폼 CLIP', template: '%s · 업무지원 플랫폼 CLIP' },
@@ -24,7 +25,7 @@ export default function RootLayout({ children }) {
         <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Archivo:wght@800;900&display=swap" rel="stylesheet" />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
       </head>
-      <body>{children}</body>
+      <body>{children}<SessionGuard /></body>
     </html>
   );
 }

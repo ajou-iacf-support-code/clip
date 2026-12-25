@@ -250,7 +250,6 @@ a.c-card{display:block}a.c-card:hover{border-color:var(--line2)}
 .c-rc:last-child{border:0}
 .c-rc u{text-decoration:none;color:var(--ac);white-space:nowrap}
 .c-rc:hover{color:var(--ac)}
-.c-memo{width:100%;min-height:70px;resize:vertical;border:0;border-radius:9px;padding:8px;background:var(--surface2);color:var(--ink);font:inherit;font-size:12.5px;outline:0}
 .c-ft{display:flex;gap:6px}
 .c-ft button{flex:1;padding:6px 0;border-radius:9px;background:var(--surface);border:1px solid var(--line);font-size:11.5px;color:var(--sub);white-space:nowrap}
 .c-ft button:hover,.c-ft button.on{color:var(--ac);border-color:var(--ac)}

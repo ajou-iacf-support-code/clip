@@ -18,6 +18,11 @@ export async function loginAction(formData) {
 export async function logoutAction() {
   await signOut({ redirectTo: '/' });
 }
+// 활동이 없거나 브라우저를 닫았다 열었을 때 (SessionGuard가 부름)
+export async function autoLogoutAction() {
+  await signOut({ redirect: false });
+  return true;
+}
 
 export async function saveTipAction(input) {
   const user = await currentUser();

@@ -2,12 +2,12 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import UnknownWord from '@/components/UnknownWord';
-import { relatedOf, hotGroups } from '@/lib/dicthot';
+import { relatedOf, isSentence } from '@/lib/dicthot';
 
 const CONS = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 
 // 용어 카드: 정의(원문) 2곳까지 + 제목에 이 단어가 들어간 조문 칩
-function TermCard({ t: head, data, rank }) {
+function TermCard({ t: head, data }) {
   const [allDefs, setAllDefs] = useState(false);
   const [allArts, setAllArts] = useState(false);
   const t = { ...head, defs: data?.defs || [], arts: data?.arts || [] };
@@ -25,7 +25,6 @@ function TermCard({ t: head, data, rank }) {
     <div className="c-card c-tcard">
       <div className="c-term">{t.term}
         <span className="c-tb">
-          {rank && <small>검색 {rank}위</small>}
           <em className={t.type === 'def' ? 'def' : 'tit'}>{t.type === 'def' ? `정의 ${t.defs.length}곳` : '조문 제목'}</em>
         </span>
       </div>
@@ -50,7 +49,7 @@ function TermCard({ t: head, data, rank }) {
 
 // open DICT.: 초성 상자 + 자주 찾는 단어 + 용어 카드
 export default function DictView({ terms, hot, firstCards = {} }) {
-  const [sel, setSel] = useState({})   // {} 처음 화면(자주 찾는 단어), { cho } 초성, { word } 단어;
+  const [sel, setSel] = useState({});   // {} 처음 화면(카드 없음), { cho } 초성, { word } 단어
   const [text, setText] = useState('');
   // 주소에 ?q=단어 가 있으면 그 단어로 (페이지는 미리 만들어 두므로 브라우저에서 읽음)
   useEffect(() => {
@@ -62,16 +61,16 @@ export default function DictView({ terms, hot, firstCards = {} }) {
   const [cards, setCards] = useState(firstCards);   // 단어 → 정의·조문 (가져온 것만)
   const asked = useRef(new Set(Object.keys(firstCards)));
 
-  const rank = Object.fromEntries(hot.map((h, i) => [h.term, i + 1]));
-  const groups = !sel.word && !sel.cho ? hotGroups(hot, terms) : null;
-  let list, head;
-  if (sel.word) {
+  // 처음에는 비워 두고, 초성이나 단어를 골랐을 때만 카드를 보여 줌
+  let list = [], head = null;
+  const long = Boolean(sel.word) && isSentence(sel.word, terms);
+  if (long) { /* 문장은 통합검색으로 안내 */ } else if (sel.word) {
     list = relatedOf(sel.word, terms);
     head = { big: '🔎', text: `“${sel.word}” 관련 용어` };
   } else if (sel.cho) {
     list = terms.filter((t) => t.ini === sel.cho);
     head = { big: sel.cho, text: `${sel.cho}으로 시작하는 용어` };
-  } else list = groups.flatMap((g) => g.list);
+  }
 
   // 화면에 보이는 카드의 내용만 가져옵니다
   const want = list.slice(0, shown).map((t) => t.term).filter((w) => !asked.current.has(w));
@@ -89,7 +88,7 @@ export default function DictView({ terms, hot, firstCards = {} }) {
   return (
     <>
       <form className="sbar c-sbar" onSubmit={(e) => { e.preventDefault(); setSel(text.trim() ? { word: text.trim() } : {}); }}>
-        <input value={text} onChange={(e) => setText(e.target.value)} aria-label="용어 검색" placeholder="용어를 직접 검색해 보세요" />
+        <input value={text} onChange={(e) => setText(e.target.value)} aria-label="용어 검색" placeholder="단어(용어)를 검색해 보세요. 예: 간접비" />
         <button>찾기</button>
       </form>
       <div className="c-board">
@@ -105,23 +104,26 @@ export default function DictView({ terms, hot, firstCards = {} }) {
         </div>
       </div>
 
-      {groups && groups.map((g) => (
-        <div key={g.word} className="c-dres">
-          <h2>{g.rank > 0 && <span className="c-big">{g.rank}위</span>}{g.word} <small>관련 용어 {g.list.length}개</small></h2>
-          <div className="c-cards">{g.list.map((t) => <TermCard key={t.term} t={t} data={cards[t.term]} />)}</div>
+      {long && (
+        <div className="c-dlong" role="status">
+          <b>단어(용어) 검색만 가능합니다</b>
+          <p>문장으로 묻는 내용은 통합검색에서 찾을 수 있어요.</p>
+          <p className="q">&ldquo;{sel.word}&rdquo;</p>
+          <Link href={`/search?q=${encodeURIComponent(sel.word)}`}>통합검색에서 찾기 →</Link>
         </div>
-      ))}
-      {!groups && <div className="c-dres">
+      )}
+      {!head && !long && <p className="c-dhint">자음이나 자주 찾는 단어를 누르면 여기에 단어 카드와 관련 조문이 나와요.</p>}
+      {head && <div className="c-dres">
         <h2><span className="c-big">{head.big}</span>{head.text} <small>{list.length}개</small></h2>
         <div className="c-cards">
-          {list.slice(0, shown).map((t) => <TermCard key={t.term} t={t} data={cards[t.term]} rank={rank[t.term]} />)}
+          {list.slice(0, shown).map((t) => <TermCard key={t.term} t={t} data={cards[t.term]} />)}
         </div>
         {list.length > shown && <button type="button" className="c-dmore" onClick={() => setShown(shown + 60)}>용어 더 보기 ({list.length - shown}개 남음)</button>}
         {!list.length && (sel.word
           ? <div className="c-cards"><UnknownWord word={sel.word} onPick={(t) => { setText(t); setSel({ word: t }); }} /></div>
           : <p className="c-none">해당하는 용어가 아직 없습니다.</p>)}
       </div>}
-      <p className="c-note">※ 용어는 올라온 법령·규정의 정의 조문과 조문 제목에서 자동으로 모은 것입니다. 정의는 원문 그대로입니다. 자주 찾는 단어는 통합 검색에 입력된 검색어(사용자 정보 없이 검색어만)로 순위를 정합니다. 정확한 기준은 원문을 확인하세요.</p>
+      <p className="c-note">※ 용어는 올라온 법령·규정의 정의 조문과 조문 제목에서 자동으로 모은 것입니다. 정의는 원문 그대로입니다. 자주 찾는 단어는 통합 검색에 입력된 검색어(사용자 정보 없이 검색어만)로 고릅니다. 정확한 기준은 원문을 확인하세요.</p>
     </>
   );
 }

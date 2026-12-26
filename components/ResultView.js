@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { markBack } from '@/components/BackMark';
 import { onCited } from '@/lib/cited';
 import AskBox from '@/components/AskBox';
+import { isSentence } from '@/lib/dicthot';
 import { categoryOf } from '@/lib/lawkinds';
 import { FACETS, inScope, scopeName, fundOf, placeOf } from '@/lib/scope';
 
@@ -168,7 +169,7 @@ export default function ResultView({ q, laws: found, tips, sentences, tipFirst, 
             <h5>검색 좁혀 보기</h5>
             <div className="c-nar">
               <Link href={`/route?q=${encodeURIComponent(q)}`} className="c-nb navi"><b>job NAVI.</b><span>{narrow.route ? `${narrow.route.title} · 점검 ${narrow.route.steps}단계` : '상황으로 길찾기'}</span></Link>
-              <Link href={`/dict?q=${encodeURIComponent(q)}`} className="c-nb dict"><b>open DICT.</b><span>{narrow.terms.length ? `관련 용어 ${narrow.terms.slice(0, 3).join('·')}` : '용어 사전에서 찾기'}</span></Link>
+              <Link href={!isSentence(q) ? `/dict?q=${encodeURIComponent(q)}` : narrow.terms[0] ? `/dict?q=${encodeURIComponent(narrow.terms[0])}` : '/dict'} className="c-nb dict"><b>open DICT.</b><span>{narrow.terms.length ? `관련 용어 ${narrow.terms.slice(0, 3).join('·')}` : '용어 사전에서 찾기'}</span></Link>
               <Link href={`/ai?q=${encodeURIComponent(q)}`} className="c-nb ai"><b>ask A.I.</b><span>이어서 더 묻기</span></Link>
             </div>
             <p className="c-note">※ 찾은 조문과 업무팁에서 발췌한 내용입니다. 정확한 기준은 원문을 확인하세요.</p>

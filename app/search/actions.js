@@ -9,7 +9,7 @@ export async function voteAction({ q, key, yes, why, shown } = {}) {
   const me = await currentUser().catch(() => null);
   if (!me) return { error: '로그인한 사람만 누를 수 있어요.' };
   try {
-    const l = await vote({ q: String(q || '').slice(0, 300), key: String(key || '').slice(0, 140), yes: Boolean(yes), why: String(why || '') }, me.email);
+    const l = await vote({ q: String(q || '').slice(0, 500), key: String(key || '').slice(0, 520), yes: Boolean(yes), why: String(why || '') }, me.email);
     // 엉뚱한 조문이라고 하면, 보여 준 조문을 빼고 다시 찾음
     if (!yes && l && l.status !== 'ok' && (why === 'wrong' || why === 'unsure')) return { ok: true, ...(await learn(l.key, { skip: why === 'wrong' ? keysOf(shown) : [] })) };
     return { ok: true };

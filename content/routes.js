@@ -42,15 +42,20 @@ const WEAK = ['자료', '청구', '공개', '민원', '영수증'];
 
 const norm = (s) => String(s ?? '').replace(/\s+/g, '').toLowerCase();
 
-// 출발지 문장에 가장 잘 맞는 경로
+// 출발지 문장에 가장 잘 맞는 경로. sure: 바로 그 상황이라 맨 앞에 둘 만함
+// (낱말 하나만 겹치면 다른 상황일 수 있으므로 sure가 아님. 예: '해외출장 비즈니스석'과 '출장 숙박비 정산')
 export function matchRoute(q) {
   const t = norm(q);
   if (!t) return null;
-  let best = null, bestScore = 0;
+  let best = null, bestScore = 0, sure = false;
   for (const r of routes) {
-    if (!t.includes(norm(r.title)) && !r.keywords.some((k) => !WEAK.includes(k) && t.includes(norm(k)))) continue;
-    const s = r.keywords.reduce((n, k) => n + (t.includes(norm(k)) ? 1 : 0), 0) + (t.includes(norm(r.title)) ? 3 : 0);
-    if (s > bestScore) { best = r; bestScore = s; }
+    const title = t.includes(norm(r.title));
+    if (!title && !r.keywords.some((k) => !WEAK.includes(k) && t.includes(norm(k)))) continue;
+    const hit = r.keywords.filter((k) => t.includes(norm(k)));
+    const s = hit.length + (title ? 3 : 0);
+    if (s <= bestScore) continue;
+    // 제목의 말이 모두 들어 있을 때만
+    best = r; bestScore = s; sure = title || r.title.split(' ').every((w) => t.includes(norm(w).replace(/비$/, '')));
   }
-  return best;
+  return best && { ...best, sure };
 }

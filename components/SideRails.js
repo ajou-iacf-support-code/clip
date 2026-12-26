@@ -76,11 +76,11 @@ export default function SideRails({ w = 1000 }) {
   const [scale, setScale] = useState(1);
   const [dark, toggleDark] = useTheme();
 
-  // 화면 폭이 충분할 때만 보이기
+  // 화면 폭이 충분할 때만 보이기 (휴대폰에서 내용이 화면 밖으로 넘치면 innerWidth가 커지므로 실제 화면 폭으로 봄)
   useEffect(() => {
     const s = load(KEYS.fs, 1);
     setScale(s);
-    const check = () => setShow(window.innerWidth / (Number(document.documentElement.style.zoom) || 1) >= w + 2 * (RAIL + GAP) + 20);
+    const check = () => setShow(document.documentElement.clientWidth / (Number(document.documentElement.style.zoom) || 1) >= w + 2 * (RAIL + GAP) + 20);
     check();
     window.addEventListener('resize', check);
     return () => window.removeEventListener('resize', check);

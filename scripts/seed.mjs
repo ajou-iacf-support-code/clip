@@ -4,6 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import pg from 'pg';
+import { moveCasebook } from './casebook.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const lawDir = path.join(root, 'content', 'laws');
@@ -31,6 +32,7 @@ const files = (await readdir(lawDir)).filter((f) => f.endsWith('.json')).sort();
 
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: true } });
 await client.connect();
+await moveCasebook(client);
 
 try {
   await client.query('begin');

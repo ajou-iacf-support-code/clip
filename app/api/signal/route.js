@@ -33,7 +33,7 @@ export async function POST(req) {
     if (b?.t === 'ask') return Response.json({ arts: src === 'pocket' ? await pocketArts(b.q) : [] }, { headers: { ...headers, 'cache-control': 'no-store' } });
     if (b?.t === 'find') {
       const off = src !== 'pocket' || tooMany(`find ${(req.headers.get('x-forwarded-for') || '').split(',')[0]}`, 12);
-      const r = off ? { state: 'off' } : await pocketFind(b.q, b.ty, b.tops).catch((e) => { console.error('포켓북 답 찾기 실패', e?.message); return { state: 'off' }; });
+      const r = off ? { state: 'off' } : await pocketFind(b.q, b.ty, b.tops, b.book === 1).catch((e) => { console.error('포켓북 답 찾기 실패', e?.message); return { state: 'off' }; });
       return Response.json(r, { headers: { ...headers, 'cache-control': 'no-store' } });
     }
     await record(src, b);

@@ -178,7 +178,7 @@ export default function ResultView({ q, laws: found, tips, sentences, tipFirst, 
         <section className="c-col">
           <h3>업무팁 <em>{tips.length}건</em></h3>
           {tips.map((it) => card(it))}
-          {!tips.length && <p className="c-none">관련 업무팁이 없습니다.</p>}
+          {!tips.length && <p className="c-none">{loggedIn ? '관련 업무팁이 없습니다.' : '업무팁은 로그인하면 볼 수 있어요.'}</p>}
           {!loggedIn && <p className="c-none">로그인하면 공개 팁의 첨부 파일에서도 찾아요.</p>}
         </section>
       </div>

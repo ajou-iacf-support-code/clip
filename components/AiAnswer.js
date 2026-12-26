@@ -6,7 +6,7 @@ import { looksLikeQuestion } from '@/lib/aiq';
 import { tellCited } from '@/lib/cited';
 
 // 근거를 눌렀을 때 갈 곳: 조문 또는 사례집
-export const srcHref = (s) => (s.law === 'case' ? `/cases/${s.slug}` : `/laws/${s.law}/${s.slug}`);
+export const srcHref = (s) => (s.law === 'case' ? `/cases/${s.slug}` : s.law === 'trust' ? `/files/${s.slug}` : `/laws/${s.law}/${s.slug}`);
 
 // 답변 글에서 [3] → 근거 조문 칩, **굵게** → 굵은 글자
 export function Rich({ text, sources }) {

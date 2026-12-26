@@ -5,11 +5,15 @@ import DeleteTip from '@/components/DeleteTip';
 import { BulbIcon, LockIcon, PeopleIcon } from '@/components/Icons';
 import { currentUser } from '@/auth';
 import { myTips, publicTips } from '@/lib/tipsdb';
+import { trustedPaths } from '@/lib/trusted';
+import { can } from '@/lib/usersdb';
+import TrustButton from '@/components/TrustButton';
 import { refInfo, ymd } from '@/lib/tipview';
 import { fileKind, fmtSize } from '@/lib/tipfiles';
 
 export const metadata = { title: 'my TIP' };
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60; // 신뢰로 표시할 때 큰 파일의 글을 읽음
 
 export default async function TipsPage({ searchParams }) {
   const user = await currentUser();
@@ -25,7 +29,8 @@ export default async function TipsPage({ searchParams }) {
   const pubCount = pub.length;
   const meCount = mine.filter((t) => t.visibility === 'me').length;
   const list = tab === 'pub' ? pub : mine.filter((t) => (f === 'me' ? t.visibility === 'me' : f === 'pub' ? t.visibility === 'pub' : true));
-  const refs = await refInfo(list);
+  // 신뢰 표시는 공개 팁의 첨부 파일에만. 켜고 끄는 단추는 맡은 관리자에게만 보임
+  const [refs, trusted, mayTrust] = await Promise.all([refInfo(list), trustedPaths(list.filter((t) => t.visibility === 'pub').flatMap((t) => t.files.map((x) => x.p))).catch(() => new Set()), tab === 'pub' ? can(user.email, 'trust').catch(() => false) : false]);
   const link = (o) => '/tips?' + new URLSearchParams({ tab, f, ...o }).toString();
 
   return (
@@ -87,6 +92,7 @@ export default async function TipsPage({ searchParams }) {
                         <div key={f.p} className="c-frow">
                           <span className={'c-fi ' + k.k}>{k.label}</span>
                           <a className="nm" href={href} title={f.n}>{f.n}</a>
+                          {mayTrust ? <TrustButton tip={t.id} f={i} on={trusted.has(f.p)} /> : trusted.has(f.p) && <span className="c-trust">✓ 신뢰</span>}
                           <span className="sz">{fmtSize(f.s)}</span>
                           <a className="dl" href={href}>받기</a>
                         </div>
@@ -107,7 +113,7 @@ export default async function TipsPage({ searchParams }) {
             </article>
           );
         })}
-        <p className="c-foot">공개한 팁은 로그인한 사람의 통합검색과 공개 팁 모아보기에 보이고, 첨부 파일도 로그인한 사람만 받을 수 있어요. 개인정보가 담긴 자료는 공개하지 마세요.</p>
+        <p className="c-foot">✓ 신뢰는 관리자가 믿을 만하다고 표시한 자료로, 검색 요약·길찾기·A.I. 답의 근거로 쓰여요. 공개한 팁은 로그인한 사람의 통합검색과 공개 팁 모아보기에 보이고, 첨부 파일도 로그인한 사람만 받을 수 있어요. 개인정보가 담긴 자료는 공개하지 마세요.</p>
       </section>
     </>
   );

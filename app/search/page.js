@@ -90,7 +90,9 @@ export default async function SearchPage({ searchParams }) {
 
   // 요약: 지금은 찾은 조문과 팁을 발췌해 문장으로 보여 줍니다 (AI 요약은 나중에)
   const lawSent = hits.filter((h) => h.front !== false).slice(0, 3).map((h) => ({ text: `${byKey[h.key]?.title}: ${h.t}`, refs: [h.key] }));
-  const tipSent = found.tips.slice(0, 2).map((t) => ({ text: `${t.title}${t.t ? `${t.title.endsWith('?') ? '' : ':'} ${t.t}` : ''}`, refs: [t.key] }));
+  // 요약에는 사례집과 신뢰 자료만. 사용자가 쓴 팁은 업무팁 칸에서만 보여 줌 (규정에도 자료에도 없을 때만 요약에 씀)
+  const sure = found.tips.filter((t) => t.kind === 'case' || t.kind === 'trust');
+  const tipSent = (sure.length || found.laws.length ? sure : found.tips).slice(0, 2).map((t) => ({ text: `${t.title}${t.t ? `${t.title.endsWith('?') ? '' : ':'} ${t.t}` : ''}`, refs: [t.key] }));
   // 규정에는 딱 맞는 곳이 없고 팁·첨부 파일에만 있으면 그것부터
   // 조문에는 답이 없고 사례집에만 있는 질문도 그것부터
   const tipFirst = !found.laws.length || Boolean(found.tips[0]?.only);

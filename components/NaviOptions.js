@@ -103,7 +103,7 @@ export default function NaviOptions({ q, paths: paths0, n: n0, saved, loggedIn, 
     return () => window.removeEventListener('clip:navi-ask', again);
   }, []);
 
-  const cnt = [n.law && `조문 ${n.law}`, n.book && `사례집 ${n.book}`, n.tip && `공개 팁 ${n.tip}`, n.file && `첨부 파일 ${n.file}`].filter(Boolean).join(' · ');
+  const cnt = [n.law && `조문 ${n.law}`, n.book && `사례집 ${n.book}`, n.trust && `신뢰 자료 ${n.trust}`, n.tip && `공개 팁 ${n.tip}`, n.file && `첨부 파일 ${n.file}`].filter(Boolean).join(' · ');
   return (
     <>
       <div className="c-ropt" role="group" aria-label="경로 옵션" ref={box} tabIndex={-1}>

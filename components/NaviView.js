@@ -13,7 +13,7 @@ function relabel(items) {
   let n = 0, a = 0;
   return items.map((i) => {
     const b = i.group === 'tip' ? ALPHA[a++] ?? '+' : String(++n);
-    return { ...i, badge: b, label: `${i.group === 'tip' ? (i.book ? '사례' : i.file ? '첨부' : '팁') : i.group === 'rule' ? '규정' : '법령'} ${b}` };
+    return { ...i, badge: b, label: `${i.group === 'tip' ? (i.book ? '사례' : i.trust ? '자료' : i.file ? '첨부' : '팁') : i.group === 'rule' ? '규정' : '법령'} ${b}` };
   });
 }
 

@@ -1,18 +1,21 @@
 // 검색 기록 주고받기 (CLIP ↔ 연구비 포켓북)
-// POST: 검색어와 열어 본 조문을 남김. 포켓북이 질문({t:'ask', q})을 보내면 관리자가 확정한 조문을 돌려줌. GET: 두 사이트에서 많이 찾은 검색어
+// POST: 검색어와 열어 본 조문을 남김. 포켓북이 질문({t:'ask', q})을 보내면 관리자가 확정한 조문을, 찾는 문장({t:'find', q, ty, tops})을 보내면 A.I.의 답과 근거 조문, 뜻이 맞는 포켓북 항목을 돌려줌. GET: 두 사이트에서 많이 찾은 검색어
 import { record, hotTerms, pocketArts } from '@/lib/signal';
 
+import { pocketFind } from '@/lib/pocketfind';
+
+export const maxDuration = 60;
 export const dynamic = 'force-dynamic';
 const POCKET = (process.env.POCKET_ORIGIN || 'https://ajou-iacf-support-code.github.io').replace(/\/$/, '');
 
 // 한 곳에서 너무 많이 보내면 받지 않음 (서버 메모리에만 잠깐 두고 저장하지 않음)
 const seen = new Map();
-function tooMany(ip) {
+function tooMany(ip, most = 60) {
   const now = Date.now();
   if (seen.size > 5000) seen.clear();
   const s = seen.get(ip);
   if (!s || now - s.at > 60_000) { seen.set(ip, { at: now, n: 1 }); return false; }
-  return ++s.n > 60;
+  return ++s.n > most;
 }
 
 export async function POST(req) {
@@ -28,6 +31,11 @@ export async function POST(req) {
     if (text.length > 2000) return new Response(null, { status: 413, headers });
     const b = JSON.parse(text);
     if (b?.t === 'ask') return Response.json({ arts: src === 'pocket' ? await pocketArts(b.q) : [] }, { headers: { ...headers, 'cache-control': 'no-store' } });
+    if (b?.t === 'find') {
+      const off = src !== 'pocket' || tooMany(`find ${(req.headers.get('x-forwarded-for') || '').split(',')[0]}`, 12);
+      const r = off ? { state: 'off' } : await pocketFind(b.q, b.ty, b.tops).catch((e) => { console.error('포켓북 답 찾기 실패', e?.message); return { state: 'off' }; });
+      return Response.json(r, { headers: { ...headers, 'cache-control': 'no-store' } });
+    }
     await record(src, b);
   } catch (e) { if (!(e instanceof SyntaxError)) console.error('검색 기록 실패', e?.message); }
   return new Response(null, { status: 204, headers });

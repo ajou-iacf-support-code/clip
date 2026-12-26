@@ -771,13 +771,13 @@ html:has(.c-backbar) [id^="a-"]{scroll-margin-top:64px}
 @media (prefers-reduced-motion:reduce){.c-res .c-card{transition:none}}
 
 /* 찾던 답인가요? */
-.c-ask{margin:18px 0 4px;padding:14px 16px;border-radius:14px;background:var(--soft);border:1.5px solid var(--line)}
-.c-mid p.c-ask.out{padding:10px 14px;font-size:13px;color:var(--text2)}.c-ask.out a{color:var(--ac);font-weight:700;text-decoration:underline}
-.c-ask .r{display:flex;align-items:center;gap:8px}.c-ask .r b{margin-right:auto;font-size:15px;color:var(--ink)}
-.c-ask button{height:36px;padding:0 16px;border:1.5px solid var(--line2);border-radius:999px;background:var(--surface);color:var(--ac);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
-.c-ask button.on{background:var(--ac);border-color:var(--ac);color:var(--surface)}.c-ask button:disabled{cursor:default;opacity:.75}
-.c-ask .why{display:grid;gap:7px;margin-top:12px}.c-ask .why button{height:auto;min-height:40px;border-radius:10px;text-align:left;font-weight:500;white-space:normal}
-.c-ask p{margin:10px 0 0;font-size:13px;line-height:1.55;color:var(--text2)}.c-ask .why p{margin:3px 0 0;font-size:12.5px}
+.c-mid .c-ask{margin:18px 0 4px;padding:14px 16px;border-radius:14px;background:var(--soft);border:1.5px solid var(--line)}
+.c-mid p.c-ask.out{padding:10px 14px;font-size:13px;color:var(--text2)}.c-mid .c-ask.out a{color:var(--ac);font-weight:700;text-decoration:underline}
+.c-mid .c-ask .r{display:flex;align-items:center;gap:8px}.c-mid .c-ask .r b{margin-right:auto;font-size:15px;color:var(--ink)}
+.c-mid .c-ask button{height:36px;padding:0 16px;border:1.5px solid var(--line2);border-radius:999px;background:var(--surface);color:var(--ac);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.c-mid .c-ask button.on{background:var(--ac);border-color:var(--ac);color:var(--surface)}.c-mid .c-ask button:disabled{cursor:default;opacity:.75}
+.c-mid .c-ask .why{display:grid;gap:7px;margin-top:12px}.c-mid .c-ask .why button{height:auto;min-height:40px;border-radius:10px;text-align:left;font-weight:500;white-space:normal}
+.c-mid .c-ask p{margin:10px 0 0;font-size:13px;line-height:1.55;color:var(--text2)}.c-mid .c-ask .why p{margin:3px 0 0;font-size:12.5px}
 .c-mapnote .c-k{margin-right:6px}
 .c-mapnote.run{animation:c-pulse 1.4s ease-in-out infinite}@keyframes c-pulse{50%{opacity:.6}}
 @media (prefers-reduced-motion:reduce){.c-mapnote.run{animation:none}}
@@ -855,3 +855,8 @@ html:has(.c-backbar) [id^="a-"]{scroll-margin-top:64px}
 .r-old{flex:1 0 100%;order:9;color:var(--warnfg);font-weight:600}
 @media (max-width:640px){.r-seg{display:flex}.r-seg a{flex:1;justify-content:center;padding:0 8px}}
 .r-row .tx p.r-drop{color:var(--warnfg);font-weight:600}
+/* 길찾기: 다른 경로 단추는 이름과 설명을 한 줄로 */
+.c-alts{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.c-alts .c-ro{display:flex;align-items:center;gap:10px;min-width:0;min-height:48px;padding:8px 16px;text-align:left}
+.c-alts .c-ro b{display:inline-flex;align-items:center;gap:7px;flex:none;margin:0;white-space:nowrap}
+.c-alts .c-ro small{flex:1;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

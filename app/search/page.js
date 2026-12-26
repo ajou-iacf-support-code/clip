@@ -90,9 +90,11 @@ export default async function SearchPage({ searchParams }) {
 
   // 요약: 지금은 찾은 조문과 팁을 발췌해 문장으로 보여 줍니다 (AI 요약은 나중에)
   const lawSent = hits.filter((h) => h.front !== false).slice(0, 3).map((h) => ({ text: `${byKey[h.key]?.title}: ${h.t}`, refs: [h.key] }));
-  const tipSent = found.tips.slice(0, 2).map((t) => ({ text: `${t.title}${t.t ? `: ${t.t}` : ''}`, refs: [t.key] }));
+  const tipSent = found.tips.slice(0, 2).map((t) => ({ text: `${t.title}${t.t ? `${t.title.endsWith('?') ? '' : ':'} ${t.t}` : ''}`, refs: [t.key] }));
   // 규정에는 딱 맞는 곳이 없고 팁·첨부 파일에만 있으면 그것부터
-  const sentences = found.laws.length ? [...lawSent, ...tipSent] : [...tipSent, ...lawSent];
+  // 조문에는 답이 없고 사례집에만 있는 질문도 그것부터
+  const tipFirst = !found.laws.length || Boolean(found.tips[0]?.only);
+  const sentences = !tipFirst ? [...lawSent, ...tipSent] : [...tipSent, ...lawSent];
 
   const route = matchRoute(query);
   const t = norm(query);
@@ -123,7 +125,8 @@ export default async function SearchPage({ searchParams }) {
         {(found.fixed || []).map((f) => (
           <p key={f.from} className="c-mapnote">&lsquo;{f.from}&rsquo;을(를) <b>{f.to}</b>(으)로 고쳐 찾았어요.</p>
         ))}
-        {link && link.status !== 'ok' && (
+        {link?.status === 'case' && <p className="c-mapnote">자주 묻는 질문 &lsquo;{link.q}&rsquo;에 맞는 조문부터 보여 줘요.</p>}
+        {link && !['ok', 'case'].includes(link.status) && (
           <p className="c-mapnote"><span className="c-k aic">A.I. 추천</span> 비슷한 질문에서 찾아 둔 답이에요.{link.say[0] && <> <b>{link.say[0]}</b>(으)로 바꿔 찾았어요.</>}</p>
         )}
         {miss && <LearnNote key={query} q={query} loggedIn={Boolean(user)} state={own?.status} />}
@@ -138,7 +141,7 @@ export default async function SearchPage({ searchParams }) {
           laws={lawItems}
           tips={tipItems}
           sentences={tail}
-          tipFirst={!found.laws.length}
+          tipFirst={tipFirst}
           loggedIn={Boolean(user)}
           narrow={{ route: route && { title: route.title, steps: route.checks.length }, terms: relTerms }}
         />

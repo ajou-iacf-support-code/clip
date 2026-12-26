@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import TopBar from '@/components/TopBar';
 import LawView from '@/components/LawView';
 import { getLaw } from '@/lib/laws';
+import { currentUser } from '@/auth';
 import { splitBody } from '@/lib/clause';
 
 // 조문마다 고유 주소: /laws/info/9  (제9조), /laws/info/11-2 (제11조의2)
@@ -10,6 +11,7 @@ import { splitBody } from '@/lib/clause';
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }) {
+  if (!(await currentUser())) return { title: '법령 원문' };
   const { id, art } = await params;
   const l = await getLaw(id);
   const a = l?.articles.find((x) => x.slug === art);
@@ -22,6 +24,11 @@ export async function generateMetadata({ params }) {
 export default async function ArticlePage({ params, searchParams }) {
   const { id, art } = await params;
   const { q = '', hit = '', m = '' } = await searchParams;
+  // 원문은 로그인한 사람만. 로그인하면 보려던 조문으로 돌아옴
+  if (!(await currentUser())) {
+    const back = new URLSearchParams(Object.entries({ q, hit, m }).filter(([, v]) => v).map(([k, v]) => [k, String(v)])).toString();
+    redirect(`/login?next=${encodeURIComponent(`/laws/${id}/${art}${back ? `?${back}` : ''}`)}`);
+  }
   const law = await getLaw(id);
   if (!law || !law.articles.some((a) => a.slug === art)) notFound();
   // 검색에서 정합성 90% 이상으로 찾은 항·호·표의 줄 (?hit=3.7&m=96)

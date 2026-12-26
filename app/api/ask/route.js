@@ -11,20 +11,23 @@ import { saveTurn } from '@/lib/aihist';
 import { pinAnswer } from '@/lib/cite';
 import { expandWithMap } from '@/lib/termmap';
 import { findLink } from '@/lib/asklink';
+import { casesFor } from '@/lib/casetips';
+import { CASEBOOK } from '@/lib/pocketcases';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
 const SYSTEM = `당신은 아주대학교 산학협력단 연구행정 담당자를 돕는 규정 안내 도우미입니다.
 규칙:
-1. 반드시 사용자 메시지의 <조문> 안에 있는 내용만 근거로 답하세요. 일반 상식이나 기억으로 규정 내용을 지어내지 마세요.
-2. 문장마다 근거 조문 번호를 [3]처럼 대괄호로 붙이세요. 번호는 이번 메시지의 <조문> 목록 번호입니다.
-3. 조문에서 답을 찾을 수 없으면 "올라온 규정에서 근거를 찾지 못했어요."라고 말하고, 어떤 규정을 확인하면 좋을지만 짧게 안내하세요.
+1. 반드시 사용자 메시지의 <조문>과 <사례집> 안에 있는 내용만 근거로 답하세요. 일반 상식이나 기억으로 규정 내용을 지어내지 마세요.
+2. 문장마다 근거 번호를 [3]처럼 대괄호로 붙이세요. 번호는 이번 메시지의 <조문>과 <사례집> 목록 번호입니다.
+3. 조문과 사례집에서 답을 찾을 수 없으면 "올라온 규정에서 근거를 찾지 못했어요."라고 말하고, 어떤 규정을 확인하면 좋을지만 짧게 안내하세요.
 4. 교내 규정과 법령이 함께 있으면 어느 쪽 기준인지 구분해 주세요. 금액·기한·비율은 조문 그대로 옮기세요.
 5. 한국어로 간결하게, 3~6문장 정도로 답하세요. 꼭 필요할 때만 목록을 쓰고, 강조는 **굵게**만 쓰세요.
 6. 질문하는 사람은 대학(아주대학교) 소속입니다. 교내 규정에 기준이 있으면 먼저 알려 주세요. '정부출연기관' 조문은 '대학' 조문이 그 조를 준용하면 대학에도 적용된다고 그 조문과 함께 밝히고, 대학에 따로 정한 조문이 있으면 그 조문으로 답하세요.
 7. 교내연구비와 교외연구비, 국내와 국외처럼 적용 대상에 따라 기준이 다르면 반드시 나눠서 각각 답하세요. 질문에 대상이 적혀 있지 않으면 한쪽만 답하지 말고, 한쪽 기준만 <조문>에 있으면 다른 쪽은 확인하지 못했다고 밝히세요. '직접구매 할 수 있다(○○원 미만)'는 그 금액 이상이면 중앙구매 대상이라는 뜻입니다.
-8. 답변 맨 끝에 줄을 바꿔 "<<추가질문>>" 다음에 이어서 물어볼 만한 짧은 질문 3개를 | 로 구분해 적으세요.`;
+8. 답변 맨 끝에 줄을 바꿔 "<<추가질문>>" 다음에 이어서 물어볼 만한 짧은 질문 3개를 | 로 구분해 적으세요.
+9. <사례집>은 정부연구비(국가연구개발사업)에 대한 2026년 6월 안내 자료이며 규정이 아닙니다. <조문>이 더 최신이고 먼저이므로 둘이 다르면 조문대로 답하세요. 질문한 상황을 정한 조문이 없고 같은 상황의 사례가 있으면 '사례집에 따르면'이라고 밝히고 답하되, 사례에 적힌 조건(자체규정이 금지하지 않으면 등)을 꼭 함께 쓰세요. 상황이 다른 사례로 답하지 마세요.`;
 
 const enc = new TextEncoder();
 const clean = (s, n) => String(s ?? '').slice(0, n);
@@ -48,11 +51,13 @@ export async function POST(req) {
   // 이어서 묻는 질문은 앞 질문도 함께 넣어 조문을 찾습니다
   // 규정에 없는 말(예: GPU)은 연결된 규정 용어(예: 연구시설ㆍ장비)로 바꿔 함께 찾습니다 (새 연결은 5초까지만 기다림)
   const t0 = Date.now();
-  let arts, mapNote;
+  let arts, mapNote, cases = [];
   try {
-    const [mapped, { link }] = await Promise.all([
+    const [mapped, { link }, book] = await Promise.all([
       expandWithMap(question, { create: true, wait: 5000, keep: (p) => after(() => p) }).catch(() => ({ extra: [], notes: [] })),
-      findLink(question).catch(() => ({ link: null }))]);
+      findLink(question).catch(() => ({ link: null })),
+      casesFor(question, 3, 0.35).catch((e) => { console.error('사례집 찾기 실패', e?.message); return []; })]);
+    cases = book.map((x) => x.c);
     arts = await askArticles(question, [question, ...history.slice(-2).map((t) => t.q), ...mapped.extra, ...(link?.say.slice(0, 1) || [])].join(' '), 16, link?.arts);
     mapNote = mapped.notes.map((m) => `'${m.word}'은(는) 규정에서 ${m.terms.join(', ')}에 해당할 수 있음`).join('; ');
   } catch (e) {
@@ -60,12 +65,14 @@ export async function POST(req) {
     return Response.json({ error: '조문을 찾지 못했어요. 잠시 후 다시 해 주세요.' }, { status: 500 });
   }
   const t1 = Date.now();
-  const sources = arts.map((a, i) => ({ n: i + 1, law: a.law, slug: a.slug, short: a.short, no: a.no, title: a.title, kind: a.kind }));
+  const sources = arts.map((a, i) => ({ n: i + 1, law: a.law, slug: a.slug, short: a.short, no: a.no, title: a.title, kind: a.kind }))
+    .concat(cases.map((c, i) => ({ n: arts.length + i + 1, law: 'case', slug: String(c.n), short: '사례집', no: `Q${c.n}`, title: c.t, kind: '사례집' })));
   const ctx = arts.map((a, i) => `[${i + 1}] ${a.name} ${a.no}${a.title ? `(${a.title})` : ''} — ${a.kind}\n${a.body}`).join('\n\n');
+  const book = cases.map((c, i) => `[${arts.length + i + 1}] ${CASEBOOK} Q${c.n}\n질문: ${c.t} ${c.q}\n답: ${c.a}`).join('\n\n');
 
   const messages = [];
   for (const t of history) { messages.push({ role: 'user', content: t.q }, { role: 'assistant', content: t.a }); }
-  messages.push({ role: 'user', content: `<조문>\n${ctx || '(관련 조문을 찾지 못함)'}\n</조문>\n${mapNote ? `\n참고(용어 연결): ${mapNote}\n` : ''}\n질문: ${question}` });
+  messages.push({ role: 'user', content: `<조문>\n${ctx || '(관련 조문을 찾지 못함)'}\n</조문>\n${book ? `\n<사례집>\n${book}\n</사례집>\n` : ''}${mapNote ? `\n참고(용어 연결): ${mapNote}\n` : ''}\n질문: ${question}` });
 
   // 근거 목록을 먼저 보내고, AI의 SSE(이벤트 흐름)에서 글자만 골라 그대로 흘려보냅니다
   // 도중에 실패하면 "<<오류>>이유"를 보내 화면에 이유를 보여 줍니다

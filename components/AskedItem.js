@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { Rich, splitFollow, citedOf } from '@/components/AiAnswer';
+import { Rich, splitFollow, citedOf, srcHref } from '@/components/AiAnswer';
 import { deleteTurnAction } from '@/app/ai/history/actions';
 
 const hm = (ms) => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
@@ -19,7 +19,7 @@ export default function AskedItem({ t }) {
         ? <div className="ai-ans"><Rich text={text} sources={t.sources} /></div>
         : <p className="ask-a">{plain.length > 130 ? plain.slice(0, 130) + '…' : plain}</p>}
       <div className="ask-row">
-        {cited.slice(0, open ? 12 : 3).map((s) => <Link key={s.n} href={`/laws/${s.law}/${s.slug}`} className="ai-cite">{s.short} {s.no}</Link>)}
+        {cited.slice(0, open ? 12 : 3).map((s) => <Link key={s.n} href={srcHref(s)} className="ai-cite">{s.short} {s.no}</Link>)}
         <button type="button" onClick={() => setOpen(!open)}>{open ? '접기' : '펼쳐 보기'}</button>
         <Link href={`/ai?from=${t.id}`} className="ask-go">이어서 묻기</Link>
         <form action={deleteTurnAction} onSubmit={(e) => { if (!confirm('이 질문을 지울까요?')) e.preventDefault(); }}>

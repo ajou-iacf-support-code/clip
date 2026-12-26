@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { looksLikeQuestion } from '@/lib/aiq';
 import { tellCited } from '@/lib/cited';
 
+// 근거를 눌렀을 때 갈 곳: 조문 또는 사례집
+export const srcHref = (s) => (s.law === 'case' ? `/cases/${s.slug}` : `/laws/${s.law}/${s.slug}`);
+
 // 답변 글에서 [3] → 근거 조문 칩, **굵게** → 굵은 글자
 export function Rich({ text, sources }) {
   const byN = Object.fromEntries(sources.map((s) => [s.n, s]));
@@ -16,7 +19,7 @@ export function Rich({ text, sources }) {
           return c[1].split(/\s*,\s*/).map((n) => {
             const s = byN[Number(n)];
             return s
-              ? <Link key={`${i}-${n}`} href={`/laws/${s.law}/${s.slug}`} className="ai-cite" title={s.title}>{s.short} {s.no}</Link>
+              ? <Link key={`${i}-${n}`} href={srcHref(s)} className="ai-cite" title={s.title}>{s.short} {s.no}</Link>
               : null;
           });
         }
@@ -158,12 +161,12 @@ export default function AiAnswer({ q = '', loggedIn, enabled, auto = false, stan
         first ? (
           <div className="ai-card">
             <div className="ai-hd"><b>AI 요약</b><span className="ai-badge">올라온 규정 기준</span>
-              {first.status === 'done' && <small>근거 조문 {citedOf(splitFollow(first.raw).text, first.sources).length}개에서 답했어요</small>}</div>
+              {first.status === 'done' && <small>근거 {citedOf(splitFollow(first.raw).text, first.sources).length}개에서 답했어요</small>}</div>
             <AnswerBody t={first} />
             {first.status === 'done' && first.sources.length > 0 && (
-              <div className="ai-src"><div className="ai-l">근거 조문 (누르면 원문으로 이동)</div>
+              <div className="ai-src"><div className="ai-l">근거 (누르면 원문으로 이동)</div>
                 <div className="ai-chips">{citedOf(splitFollow(first.raw).text, withPins(first.sources, first.pins)).map((s) => (
-                  <Link key={s.n} href={`/laws/${s.law}/${s.slug}`}>{s.short} {s.no}{s.title && <em>{s.title}</em>}</Link>))}</div></div>
+                  <Link key={s.n} href={srcHref(s)}>{s.short} {s.no}{s.title && <em>{s.title}</em>}</Link>))}</div></div>
             )}
             <div className="ai-warn">※ AI 답은 틀릴 수 있어요. 근거 조문 원문을 꼭 확인하세요.</div>
           </div>
@@ -185,7 +188,7 @@ export default function AiAnswer({ q = '', loggedIn, enabled, auto = false, stan
               <div className="ai-a"><div className="ai-bub"><AnswerBody t={t} />
                 {t.status === 'done' && standalone && t.sources.length > 0 && (
                   <div className="ai-chips sm">{citedOf(splitFollow(t.raw).text, withPins(t.sources, t.pins)).map((s) => (
-                    <Link key={s.n} href={`/laws/${s.law}/${s.slug}`}>{s.short} {s.no}</Link>))}</div>
+                    <Link key={s.n} href={srcHref(s)}>{s.short} {s.no}</Link>))}</div>
                 )}</div></div>
             </div>
           ))}

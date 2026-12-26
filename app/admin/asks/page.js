@@ -26,7 +26,7 @@ export default async function AdminAsksPage() {
       <section className="c-wrap tips">
         <AdminTabs on="asks" perms={perms} />
         <h2 className="c-h2"><span className="ic"><AskIcon /></span>못 찾은 질문</h2>
-        <p className="lead">결과가 없거나 &lsquo;아니오&rsquo;를 받은 질문이에요. A.I.가 찾아 둔 답을 확인해 주세요.</p>
+        <p className="lead">결과가 없거나 &lsquo;아니오&rsquo;를 받은 질문이에요. A.I.가 찾아 둔 답을 확인해 주세요. 직접 확정한 답은 누구나 보는 연구비 포켓북에도 나와요.</p>
         {dbErr ? <div className="c-login-err">목록을 불러오지 못했어요. (원인: {dbErr})</div> : <AskList list={list} stats={stats} laws={perms.includes('laws')} />}
       </section>
     </>

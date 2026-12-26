@@ -58,7 +58,7 @@ export default function AskList({ list, stats, laws }) {
         {shown.map((x) => (
           <div key={x.id} className="c-arow">
             <div className="tx">
-              <div className="q"><em className={TAG[x.status][1]}>{TAG[x.status][0]}</em>{x.q}</div>
+              <div className="q"><em className={TAG[x.status][1]}>{x.status === 'ok' && !x.sure ? '투표로 확정' : TAG[x.status][0]}</em>{x.q}</div>
               {edit !== x.id && <>
                 {x.arts.length > 0 && <p>찾은 조문: {x.arts.filter((a, i) => x.arts.findIndex((b) => b.title === a.title) === i).map((a, i) => <span key={a.key}>{i > 0 && ', '}<Link href={a.href}>{a.title}</Link></span>)}</p>}
                 {x.arts.length > 0 && x.arts[0].t && <p className="t">{x.arts[0].t}</p>}
@@ -76,7 +76,7 @@ export default function AskList({ list, stats, laws }) {
                   {x.status === 'found' && <><button className="c-udel p" disabled={busy} onClick={() => st(x, 'ok', '확정했어요.')}>맞음 (확정)</button>{change(x)}{drop(x)}</>}
                   {x.status === 'wait' && <>{again(x)}{change(x)}{drop(x)}</>}
                   {x.status === 'need' && <><Link href="/tips/new" className="c-udel p">업무팁 쓰기</Link>{laws && <Link href="/admin/laws" className="c-udel e">규정 올리기</Link>}{again(x)}{change(x)}{drop(x)}</>}
-                  {x.status === 'ok' && <>{change(x)}<button className="c-udel" disabled={busy} onClick={() => st(x, 'found', '확인할 것으로 되돌렸어요.')}>되돌리기</button></>}
+                  {x.status === 'ok' && <>{!x.sure && <button className="c-udel p" disabled={busy} onClick={() => st(x, 'ok', '확정했어요.')}>맞음 (확정)</button>}{change(x)}<button className="c-udel" disabled={busy} onClick={() => st(x, 'found', '확인할 것으로 되돌렸어요.')}>되돌리기</button></>}
                 </div>
               )}
           </div>

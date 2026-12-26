@@ -1,6 +1,6 @@
 // 검색 기록 주고받기 (CLIP ↔ 연구비 포켓북)
-// POST: 검색어와 열어 본 조문을 남김. GET: 두 사이트에서 많이 찾은 검색어
-import { record, hotTerms } from '@/lib/signal';
+// POST: 검색어와 열어 본 조문을 남김. 포켓북이 질문({t:'ask', q})을 보내면 관리자가 확정한 조문을 돌려줌. GET: 두 사이트에서 많이 찾은 검색어
+import { record, hotTerms, pocketArts } from '@/lib/signal';
 
 export const dynamic = 'force-dynamic';
 const POCKET = (process.env.POCKET_ORIGIN || 'https://ajou-iacf-support-code.github.io').replace(/\/$/, '');
@@ -26,7 +26,9 @@ export async function POST(req) {
   try {
     const text = await req.text();
     if (text.length > 2000) return new Response(null, { status: 413, headers });
-    await record(src, JSON.parse(text));
+    const b = JSON.parse(text);
+    if (b?.t === 'ask') return Response.json({ arts: src === 'pocket' ? await pocketArts(b.q) : [] }, { headers: { ...headers, 'cache-control': 'no-store' } });
+    await record(src, b);
   } catch (e) { if (!(e instanceof SyntaxError)) console.error('검색 기록 실패', e?.message); }
   return new Response(null, { status: 204, headers });
 }

@@ -3,6 +3,7 @@ import { after } from 'next/server';
 import TopBar from '@/components/TopBar';
 import SearchInput from '@/components/SearchInput';
 import ResultView from '@/components/ResultView';
+import HowItWorks from '@/components/HowItWorks';
 import SaveHistory from '@/components/SaveHistory';
 import AiAnswer from '@/components/AiAnswer';
 import BackMark from '@/components/BackMark';
@@ -38,11 +39,12 @@ export default async function SearchPage({ searchParams }) {
         <TopBar on="search" w={900} />
         <section className="wrap" style={{ maxWidth: 900 }}>
           <h2>통합 검색</h2>
+          <p className="lead c-slead">무엇을 찾아야 할지 모를 때 여기서 시작하세요. 문장 또는 단어(용어)로 검색 가능합니다.</p>
           <form className="sbar" action="/search">
             <SearchInput name="q" aria-label="검색어" placeholder="규정·업무 검색 (예: 숙박비)" />
             <button>찾기</button>
           </form>
-          <div className="empty">무엇을 찾아야 할지 모를 때 여기서 시작하세요.<br />※ 문장 또는 단어(용어)로 검색 가능</div>
+          <HowItWorks />
         </section>
       </>
     );

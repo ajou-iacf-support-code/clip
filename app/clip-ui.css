@@ -868,3 +868,26 @@ html:has(.c-backbar) [id^="a-"]{scroll-margin-top:64px}
 .c-alts .c-ro{display:flex;align-items:center;gap:10px;min-width:0;min-height:48px;padding:8px 16px;text-align:left}
 .c-alts .c-ro b{display:inline-flex;align-items:center;gap:7px;flex:none;margin:0;white-space:nowrap}
 .c-alts .c-ro small{flex:1;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 통합검색 첫 화면: 질문 → 조문 → 답 */
+.wrap h2:has(+ .c-slead){margin-bottom:6px}.c-slead{margin-bottom:20px}
+.c-how{margin-top:44px}
+.c-hows{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1.14fr 1fr;gap:34px}
+.c-hows li{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 20px 22px;box-shadow:0 16px 30px -20px rgba(46,58,140,.5);animation:howin .5s ease-out both}
+.c-hows li:nth-child(2){animation-delay:.28s}.c-hows li:nth-child(3){animation-delay:.56s}
+.c-hows li+li::before{content:"";position:absolute;left:-35px;top:50%;width:34px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--c-navi),var(--c-wr));transform-origin:left;animation:howln .3s ease-out both}
+.c-hows li:nth-child(2)::before{animation-delay:.4s}.c-hows li:nth-child(3)::before{animation-delay:.7s}
+.c-hows .k{display:block;font-size:13px;font-weight:800;color:var(--c-navi);margin-bottom:12px}
+.c-hows .pin{position:absolute;width:26px;height:58px;right:22px;top:-27px;transform:rotate(6deg);overflow:visible;filter:drop-shadow(0 2px 2px rgba(120,10,50,.22))}
+.c-hows .ask{display:block;margin:0;background:#2E3A8C;color:#fff;border-radius:16px 16px 16px 4px;padding:13px 15px;font-size:15.5px;font-weight:700;line-height:1.5;word-break:keep-all}.c-hows .ask:hover{background:#3C4BB0}
+.c-hows small{display:block;margin-top:12px;color:var(--muted);font-size:12.5px;line-height:1.55;word-break:keep-all}
+.c-hows .law{display:block;font-size:14px;line-height:1.85;color:var(--muted);word-break:keep-all}.c-hows .law strong{display:block;color:var(--ink);font-size:14.5px;line-height:1.5;margin-bottom:4px}
+.c-hows mark{background:color-mix(in srgb,var(--c-wr) 17%,transparent);color:var(--ink);font-weight:700;padding:1px 2px;border-radius:3px}
+.c-hows .ans{display:block;font-size:16px;line-height:1.7;font-weight:600;color:var(--ink);word-break:keep-all}
+.c-hows .ans a{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#2E3A8C;color:#fff;font-size:12px;font-weight:700;vertical-align:2px}
+.c-howq{margin-top:26px;display:flex;flex-wrap:wrap;gap:9px;align-items:center;font-size:14px;color:var(--muted)}.c-howq span{margin-right:4px}
+.c-howq a{padding:9px 15px;border-radius:99px;background:var(--surface);border:1px solid var(--line2);color:var(--ink);font-size:14px}.c-howq a:hover{border-color:var(--ac);color:var(--ac)}
+.c-hows a:focus-visible,.c-howq a:focus-visible{outline:3px solid var(--c-navi);outline-offset:2px}
+@keyframes howin{from{opacity:0;transform:translateY(10px)}}@keyframes howln{from{transform:scaleX(0)}}
+@media (max-width:760px){.c-how{margin-top:30px}.c-hows{grid-template-columns:1fr;gap:26px}.c-hows li+li::before{left:38px;top:-27px;width:3px;height:26px;background:linear-gradient(var(--c-navi),var(--c-wr));animation:none}.c-howq span{flex-basis:100%}}
+@media (prefers-reduced-motion:reduce){.c-hows li,.c-hows li::before{animation:none!important}}

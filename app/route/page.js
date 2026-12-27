@@ -3,7 +3,6 @@ import Link from 'next/link';
 import TopBar from '@/components/TopBar';
 import NaviForm from '@/components/NaviForm';
 import NaviOptions from '@/components/NaviOptions';
-import { routes, matchRoute } from '@/content/routes';
 import { matchLaws } from '@/lib/navimatch';
 import { indexFiles } from '@/lib/filetext';
 import { buildRefs } from '@/lib/refs';
@@ -17,27 +16,19 @@ export const metadata = { title: 'job NAVI. 길찾기' };
 
 export const maxDuration = 60;
 
-// 정리해 둔 경로가 있으면 맨 앞에, 그다음 자동으로 만든 경로들
+// 처음 화면에 보여 줄 상황 (누르면 규정에서 바로 경로를 만듦). 정해 둔 절차가 아니라 적는 방법의 예
+const EXAMPLES = [['연구비', '과제가 끝났는데 논문 게재료를 내야 한다'], ['출장', '출장지에서 식사를 제공받았다'], ['장비', '3천만원 넘는 장비를 사야 한다'], ['수업일수', '학칙의 수업일수를 확인해야 한다'], ['학사', '휴학하려고 한다']];
+
+// 질문에 맞춰 규정·사례집·신뢰 자료에서 자동으로 만든 경로들
 async function lawPaths(q, files) {
-  const none = { paths: [], n: { law: 0, tip: 0, file: 0 } };
-  const [auto, fixed] = await Promise.all([
-    findLink(q).catch(() => ({ link: null })).then(async ({ link }) => {
-      // 통합검색처럼, 비슷한 질문에 이어 둔 조문이 있으면 그 조문부터
-      const r = await matchLaws(q, { files, pins: link?.arts });
-      if (r.paths.length) return r;
-      return link?.say[0] ? matchLaws(link.say[0], { files }) : r;
-    }).catch((e) => { console.error('경로 찾기 실패', e?.message); return none; }),
-    (async () => { const r = matchRoute(q); return r ? { route: r, items: (await buildRefs(routeKeys(r))).items } : null; })().catch(() => null)
-  ]);
-  const by = Object.fromEntries((auto.items || []).map((i) => [i.key, i]));
-  const paths = auto.paths.map((p) => ({ ...p, items: [...new Set(routeKeys(p.route))].map((k) => by[k]).filter(Boolean) }));
-  if (!fixed) return { paths, n: auto.n };
-  // 바로 그 상황이 아니면, 정리해 둔 경로는 뒤에 대안으로만
-  if (!fixed.route.sure && paths.length) return { paths: [...paths, { id: 'fix', name: `정리해 둔 경로: ${fixed.route.title}`, desc: '미리 정리해 둔 순서로', ...fixed }], n: auto.n };
-  // 정리해 둔 경로가 앞에 오면, 자동 경로는 대안으로
-  const rest = paths.map((p) => (p.id === 'law' ? { ...p, id: 'law1', name: '검색어에 맞춘 경로' } : p));
-  const n = auto.paths.length ? auto.n : { law: fixed.items.filter((i) => i.group !== 'tip').length, tip: fixed.items.filter((i) => i.group === 'tip').length, file: 0 };
-  return { paths: [{ id: 'law', name: '법령·규정 경로', desc: '미리 정리해 둔 순서로', ...fixed }, ...rest], n };
+  try {
+    const { link } = await findLink(q).catch(() => ({ link: null }));
+    // 통합검색처럼, 비슷한 질문에 이어 둔 조문이 있으면 그 조문부터
+    let r = await matchLaws(q, { files, pins: link?.arts });
+    if (!r.paths.length && link?.say[0]) r = await matchLaws(link.say[0], { files });
+    const by = Object.fromEntries((r.items || []).map((i) => [i.key, i]));
+    return { paths: r.paths.map((p) => ({ ...p, items: [...new Set(routeKeys(p.route))].map((k) => by[k]).filter(Boolean) })), n: r.n };
+  } catch (e) { console.error('경로 찾기 실패', e?.message); return { paths: [], n: { law: 0, tip: 0, file: 0 } }; }
 }
 
 async function aiSaved(q) {
@@ -66,11 +57,10 @@ export default async function RoutePage({ searchParams }) {
         {query && <NaviOptions key={query} q={query} paths={found.paths} n={found.n} saved={saved}
           loggedIn={Boolean(user)} enabled={aiEnabled()} admin={Boolean(user && (await can(user.email, 'ai')))} />}
         {!query && (
-          <div className="c-empty">
-            <p>지금 상황을 적어 보세요. 정리해 둔 경로:</p>
-            <div className="c-chips">
-              {routes.map((r) => <Link key={r.id} href={`/route?q=${encodeURIComponent(r.title)}`} className="c-chip law">{r.title}</Link>)}
-            </div>
+          <div className="c-nst">
+            <h3>이런 상황을 적어 보세요</h3>
+            <ul>{EXAMPLES.map(([k, t]) => <li key={t}><Link href={`/route?q=${encodeURIComponent(t)}`}><small>{k}</small>{t}<i aria-hidden="true">→</i></Link></li>)}</ul>
+            <p>누르면 올라온 규정에서 점검할 순서를 찾아 드려요.</p>
           </div>
         )}
       </section>

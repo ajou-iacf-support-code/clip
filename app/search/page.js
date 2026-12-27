@@ -16,7 +16,6 @@ import { searchLaws } from '@/lib/laws';
 import { buildRefs } from '@/lib/refs';
 import { logSearch } from '@/lib/searchlog';
 import { currentUser } from '@/auth';
-import { matchRoute } from '@/content/routes';
 import { relatedTerms } from '@/lib/dict';
 import { expandWithMap } from '@/lib/termmap';
 import { findLink, searchLinked, collect, learn, touch } from '@/lib/asklink';
@@ -100,7 +99,6 @@ export default async function SearchPage({ searchParams }) {
   const tipFirst = !found.laws.length || Boolean(found.tips[0]?.only);
   const sentences = !tipFirst ? [...lawSent, ...tipSent] : [...tipSent, ...lawSent];
 
-  const route = matchRoute(query);
   const t = norm(query);
 
   // '찾아본 업무'에 남길 내용: 검색어 · 요약 · 관련 조문 · 관련 업무팁
@@ -147,7 +145,7 @@ export default async function SearchPage({ searchParams }) {
           sentences={tail}
           tipFirst={tipFirst}
           loggedIn={Boolean(user)}
-          narrow={{ route: route && { title: route.title, steps: route.checks.length }, terms: relTerms }}
+          narrow={{ terms: relTerms }}
         />
         </BackMark>
         <p className="c-foot">출처: 법제처 국가법령정보 · 아주대학교 규정집 · 업무팁 | 최신본은 원문 확인</p>

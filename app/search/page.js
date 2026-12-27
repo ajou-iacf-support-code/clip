@@ -42,7 +42,7 @@ export default async function SearchPage({ searchParams }) {
             <SearchInput name="q" aria-label="검색어" placeholder="규정·업무 검색 (예: 숙박비)" />
             <button>찾기</button>
           </form>
-          <div className="empty">무엇을 찾아야 할지 모를 때 여기서 시작하세요. 예: 숙박비, 비공개, 재심의</div>
+          <div className="empty">무엇을 찾아야 할지 모를 때 여기서 시작하세요.<br />※ 문장 또는 단어(용어)로 검색 가능</div>
         </section>
       </>
     );

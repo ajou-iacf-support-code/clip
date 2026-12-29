@@ -5,8 +5,10 @@
 @media (prefers-color-scheme:dark){:root{--indigo:#4A5AD0;--ac:#A9B4FF;--ink:#E8EBFF;--sub:#A8B0E0;--line:#2D3468;--line2:#3A4380;--soft:#232A5C;--pink:#E8336F;--pink2:#FF6B9E;--gray:#B4B9D0;
 --surface:#171C42;--surface2:#1B2150;--refbg:#262E66;--page1:#0F1330;--page2:#0B0E24;--home1:#10143A;--text2:#D5D9F0;--muted:#9AA1C9;--note:#9AA3D8;--ph:#8E98D6;--chip:#3A4390;
 --warnbg:#3A2418;--warnfg:#FFB784;--tipbg:#4A2D1A;--tipfg:#FFC9A3;--procbg:#2F3556;--procfg:#DDE1F5;--shadow:rgba(0,0,0,.45);--mixbase:#0B0E24;--dest:#FF9A62}}
+/* 글자를 키우면(zoom) 화면 높이도 같이 커지므로 그만큼 나눠 줌 */
+:root[style*="zoom: 1.1"]{--fs:1.1}:root[style*="zoom: 1.2"]{--fs:1.2}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--page1) 0%,var(--page2) 70%);min-height:100vh}
+body{margin:0;font-family:"Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--page1) 0%,var(--page2) 70%);min-height:100vh;min-height:calc(100svh / var(--fs,1))}
 button{font:inherit;cursor:pointer}
 input{font:inherit}
 .wrap{max-width:1000px;margin:0 auto;padding:32px 32px 64px}
@@ -17,7 +19,7 @@ input{font:inherit}
 .top .tag{color:var(--pink);font-size:15px;font-weight:700;letter-spacing:.02em}
 
 /* 첫 화면 */
-.home{position:relative;overflow:hidden;min-height:100vh;min-height:100svh;background:linear-gradient(180deg,var(--home1) 0%,var(--page2) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 24px 150px;text-align:center}
+.home{position:relative;overflow:hidden;min-height:100vh;min-height:calc(100dvh / var(--fs,1));background:linear-gradient(180deg,var(--home1) 0%,var(--page2) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 24px 150px;text-align:center}
 .home::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(46,58,140,.06) 50%,transparent 60%);pointer-events:none}
 .home .inner{position:relative;display:flex;flex-direction:column;align-items:center;width:100%}
 .mascot{width:130px;animation:bob 3.2s ease-in-out infinite}

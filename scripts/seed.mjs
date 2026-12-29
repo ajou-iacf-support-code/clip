@@ -45,6 +45,10 @@ try {
     const exist = await client.query('select source_file from laws where id = $1', [law.id]);
     if (exist.rows[0]?.source_file?.startsWith('upload:')) { console.log(`${law.id}: 올려서 만든 규정이라 건너뜀`); continue; }
 
+    // 관리자가 같은 이름의 규정을 이미 올려 두었으면 두 번 넣지 않습니다
+    const same = exist.rows[0] ? null : (await client.query("select id from laws where id <> $1 and regexp_replace(name, '[[:space:]·ㆍ]', '', 'g') = regexp_replace($2, '[[:space:]·ㆍ]', '', 'g')", [law.id, law.name])).rows[0];
+    if (same) { console.log(`${law.id}: 같은 이름의 규정(${same.id})이 있어 건너뜀`); continue; }
+
     await client.query(
       `insert into laws (id, name, short, kind, enforced, number, dept, source_file, updated_at)
        values ($1, $2, $3, $4, $5, $6, $7, $8, now())

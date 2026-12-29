@@ -1,9 +1,11 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { checkOne } from '@/app/admin/check/actions';
 
-const TAG = { ok: ['맞음', 'g'], said: ['답함', 'g'], diff: ['기준과 다름', 'y'], none: ['답 못 함', 'w'] };
-const KEEP = 'clip-answer-check';
+const TAG = { ok: ['맞음', 'g'], said: ['답함', 'g'], diff: ['기준과 다름', 'y'], base: ['근거가 다름', 'y'], show: ['포켓북 원문과 다름', 'y'], none: ['답 못 함', 'w'] };
+const KEEP = 'clip-answer-check-2';
+const SAME = { same: '포켓북 원문과 같음', diff: '포켓북 원문과 다름', none: '포켓북에는 원문이 없어 클립의 글로 보여 줌' };
 
 export default function CheckList({ list }) {
   const groups = [...new Set(list.map((x) => x.g))];
@@ -31,7 +33,7 @@ export default function CheckList({ list }) {
   // 클로드에게 붙여 넣어 고칠 수 있게 결과를 글로 복사
   const copy = async () => {
     const done = list.filter(of), one = (s) => String(s || '').replace(/\s+/g, ' ');
-    const t = ['결과\t묶음\t범위\t질문\t기준\t답\t까닭\tA.I.가 처음 쓴 답', ...done.map((x) => { const r = of(x); return [TAG[r.s]?.[0], x.g, x.ty === 'ajou' ? '교내 규정' : '전체', x.q, x.want, r.a, r.why, r.raw].map(one).join('\t'); })].join('\n');
+    const t = ['결과\t묶음\t범위\t질문\t기준\t답\t근거 조문\t까닭\tA.I.가 처음 쓴 답', ...done.map((x) => { const r = of(x); return [TAG[r.s]?.[0], x.g, x.ty === 'ajou' ? '교내 규정' : '전체', x.q, x.want, r.a, (r.base || []).map((b) => `${b.name} ${b.no}${b.p ? ` [${SAME[b.p]}]` : ''}`).join(' / '), r.why, r.raw].map(one).join('\t'); })].join('\n');
     try { await navigator.clipboard.writeText(t); setMsg({ t: `결과 ${done.length}개를 복사했어요. 클로드 대화창에 붙여 넣으면 됩니다.` }); } catch { setMsg({ err: '복사하지 못했어요. 브라우저의 복사 권한을 확인해 주세요.' }); }
   };
 
@@ -55,6 +57,8 @@ export default function CheckList({ list }) {
               <div className="q"><em className={r ? TAG[r.s]?.[1] : 'n'}>{r ? TAG[r.s]?.[0] : '점검 전'}</em>{x.q}</div>
               <p>{x.ty === 'ajou' ? '교내 규정에서 찾기' : '전체에서 찾기'}{x.want && ` · 기준: ${x.want.replaceAll('|', ' 또는 ')}`}</p>
               {r?.a && <p className="t">{r.a}</p>}
+              {r?.base?.map((b, i) => (
+                <p key={i}>근거: {b.href ? <Link href={b.href} target="_blank">{b.name} {b.no}</Link> : `${b.name} ${b.no}`}{b.sub && ` (${b.sub})`}{x.want && b.ok && ' · 맞는 조문'}{b.p && ` · ${SAME[b.p]}`}{b.t && <><br />{b.t}</>}</p>))}
               {r?.why && <p>까닭: {r.why}</p>}
               {r?.raw && <p>A.I.가 처음 쓴 답: {r.raw}</p>}
             </div>

@@ -6,9 +6,10 @@ import { pocketFind } from '@/lib/pocketfind';
 import { aiErrorText } from '@/lib/aicall';
 import { linkById } from '@/lib/asklink';
 import { BANK, missing } from '@/lib/pocketbank';
+import { checkBase } from '@/lib/pocketbase';
 
 // 질문 하나를 실제 A.I.에 새로 물어봄. 점검한 답은 저장하지 않으므로 이용자가 보는 답은 바뀌지 않음
-// → { s: 'ok' 맞음 | 'diff' 답은 했으나 기준과 다름 | 'none' 답을 못 함 | 'said' 답함(견줄 기준 없음), a: 답, why, raw } 또는 { stop: 멈춘 까닭 }
+// → { s: 'ok' 맞음 | 'diff' 답은 했으나 기준과 다름 | 'base' 값은 맞지만 근거 조문이 다름 | 'show' 근거 조문의 글이 포켓북 원문과 다름 | 'none' 답을 못 함 | 'said' 답함(견줄 기준 없음), a: 답, why, raw, base: 답이 근거로 든 조문 } 또는 { stop: 멈춘 까닭 }
 export async function checkOne(id) {
   const u = await currentUser().catch(() => null);
   if (!u || !(await can(u.email, 'asks').catch(() => false))) return { stop: '이 일을 할 권한이 없어요.' };
@@ -20,6 +21,8 @@ export async function checkOne(id) {
     const a = r.answer.map((y) => y.s).join(' ');
     if (!a) return { s: 'none', a: '', why: r.why, raw: r.raw };
     const no = x.want ? missing(x.want, a) : [];
-    return { s: !x.want ? 'said' : no.length ? 'diff' : 'ok', a, why: no.length ? `답에 없음: ${no.join(', ')}` : '', raw: '' };
+    const { list: base, miss } = await checkBase(r.answer, r.arts, x.base), odd = base.filter((b) => b.p === 'diff');
+    const why = [no.length && `답에 없음: ${no.join(', ')}`, miss && `근거로 들어야 할 조문이 없음: ${miss}`, odd.length && `포켓북에 실린 원문과 다름: ${odd.map((b) => `${b.name} ${b.no}${b.gone.length ? ` (포켓북에 없는 숫자 ${b.gone.join(', ')})` : ''}`).join(', ')}`].filter(Boolean).join(' / ');
+    return { s: no.length ? 'diff' : miss ? 'base' : odd.length ? 'show' : x.want ? 'ok' : 'said', a, why, raw: '', base };
   } catch (e) { console.error('답 점검 실패', e?.message); return { stop: aiErrorText(e) }; }
 }

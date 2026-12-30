@@ -19,7 +19,7 @@ export async function checkOne(id) {
     const r = await pocketFind(x.q, x.ty, [], 1, true);
     if (r.state !== 'ok') return { stop: 'A.I.를 쓸 수 없어 멈췄어요. A.I. 키가 없거나 오늘 점검 횟수(200번)를 다 썼어요.' };
     const a = r.answer.map((y) => y.s).join(' ');
-    if (!a) return { s: 'none', a: '', why: r.why, raw: r.raw };
+    if (!a) return { s: 'none', a: '', why: `${r.why} (${Math.round(r.ms / 1000)}초)`, raw: r.raw };
     const no = x.want ? missing(x.want, a) : [];
     const { list: base, miss } = await checkBase(r.answer, r.arts, x.base), odd = base.filter((b) => b.p === 'diff');
     const why = [no.length && `답에 없음: ${no.join(', ')}`, miss && `근거로 들어야 할 조문이 없음: ${miss}`, odd.length && `포켓북에 실린 원문과 다름: ${odd.map((b) => `${b.name} ${b.no}${b.gone.length ? ` (포켓북에 없는 숫자 ${b.gone.join(', ')})` : ''}`).join(', ')}`].filter(Boolean).join(' / ');
